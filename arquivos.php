@@ -49,7 +49,6 @@ foreach (posts_do_projeto($p) as $r) {
 }
 $todasAbas = isset($info['modulos']) && is_array($info['modulos']) ? $info['modulos'] : [];
 foreach ($todasAbas as $m) if (isset($m['tipo']) && $m['tipo'] === 'pagina' && !empty($m['arquivo'])) $usados['paginas/' . basename($m['arquivo'])]['Aba “' . (isset($m['titulo']) ? $m['titulo'] : $m['id']) . '”' . (!empty($m['restrito']) ? ' (restrita)' : '')] = 1;
-if (!empty($info['logo'])) $usados['media/' . preg_replace('#^media/#', '', $info['logo'])]['Logo do cliente'] = 1;
 
 /* ---------- Ações ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
