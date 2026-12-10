@@ -6,6 +6,8 @@ Portal em PHP (7.4+) da Agência MV Marketing, em `mvmarketing.com.br/clientes`.
 - **Arquivo (Git):** código, `projetos/<cliente>/projeto.json` (abas), `data.json` (posts), planos (`.json` + `.html`) e páginas de resultado (`paginas/*.html`). É o que o Claude gera e atualiza.
 - **Banco (MySQL):** tudo o que muda no uso: aprovações, pedidos de ajuste, legendas editadas, datas alteradas, publicação, usuários e acessos. Nunca grave isso em arquivo.
 - Mudar a data ou o status de um post é feito no próprio portal (Área da MV). Não edite o `data.json` para isso.
+- Post novo entra com `"interno": true` no `data.json`: fica em **revisão interna** (a equipe da MV aprova ou pede ajuste) e o cliente só vê depois de liberado. Sem essa marca, vai direto para o cliente. O estado da revisão fica no banco (campo `interno` em `portal_revisoes`); não apague a marca do arquivo depois de liberar.
+- Mudar várias datas de uma vez: Posts → "Mudar datas em massa" (só MV). Grava no banco, como a mudança de data de um post.
 - Se uma arte mudar depois de aprovada, troque o `id` do post (ex.: `c1` → `c1b`). A peça volta como pendente, e o histórico do id antigo fica guardado.
 
 ## Nunca vai para o repositório

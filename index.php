@@ -86,6 +86,8 @@ foreach (todos_os_projetos() as $pr) {
     $ate = dias_entre($hoje, $r['date']);
     $link = $urlP . '#' . rawurlencode($r['id']);
     if ($k === 'aguardando') { $c['cliente']++; if ($ate <= 3 && $ate >= -7) $fila[] = [2, ($ate < 0 ? 'Data passou e o post não foi aprovado' : ($ate === 0 ? 'Vai ao ar hoje e ainda não foi aprovado' : "Vai ao ar em $ate " . ($ate > 1 ? 'dias' : 'dia') . ' e ainda não foi aprovado')), "$nome · “{$r['title']}” · " . ddmm_iso($r['date']), $link, 'Abrir post', false]; }
+    elseif ($k === 'interno') { $c['mv']++; $fila[] = [1, 'Revisão interna: “' . $r['title'] . '”', "$nome · post de " . ddmm_iso($r['date']) . ' · o cliente ainda não vê', $link, 'Revisar', true]; }
+    elseif ($k === 'interno_ajuste') { $c['mv']++; $fila[] = [1, 'Ajuste interno pedido em “' . $r['title'] . '”', $nome . ' · ' . (isset($rev[$r['id']]['interno']['by']) ? 'pedido por ' . $rev[$r['id']]['interno']['by'] : ''), $link, 'Ver o pedido', true]; }
     elseif ($k === 'ajuste') { $c['mv']++; $totAjustes++; $fila[] = [1, 'Ajuste pedido em “' . $r['title'] . '”', "$nome · post de " . ddmm_iso($r['date']), $link, 'Ver o pedido', true]; }
     elseif ($k === 'aprovado') { $c['ok']++; if ($ate <= 2) $fila[] = [2, 'Aprovado e ainda não programado', "$nome · “{$r['title']}” · " . ddmm_iso($r['date']), $link, 'Marcar programado', false]; }
     elseif ($k === 'programado') { $c['ok']++; if ($ate < 0 && $ate >= -14) $fila[] = [3, 'Data passou: o post saiu?', "$nome · “{$r['title']}” · marque como publicado", $link, 'Marcar publicado', false]; }
@@ -135,6 +137,7 @@ function frase_atividade($a) {
   switch ($a['campo']) {
     case 'texto': return 'editou a legenda de ' . $t;
     case 'data': return 'mudou a data de ' . $t;
+    case 'interno': return ($a['status'] === 'liberado' ? 'liberou para o cliente: ' : ($a['status'] === 'ajuste' ? 'pediu ajuste interno em ' : 'mandou para revisão interna: ')) . $t;
     case 'publicacao': return ($a['status'] === 'publicado' ? 'marcou como publicado: ' : ($a['status'] === 'programado' ? 'marcou como programado: ' : 'tirou da programação: ')) . $t;
   }
   if ($a['status'] === 'aprovado') return 'aprovou ' . $parte . $t;

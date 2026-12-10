@@ -62,6 +62,17 @@ No `projeto.json` da UNNIO (pasta `clientes/projetos/unnio/`):
 5. Os clientes entram de novo uma vez (o login novo vale só para a pasta nova) e continuam com a mesma senha.
 6. Depois de alguns dias sem problema, apague a lista `usuarios` do `config.php`: as senhas em texto puro deixam de existir.
 
+## Revisão interna antes do cliente
+
+1. Ao subir um post novo, coloque `"interno": true` nele no `data.json`. Ele aparece no **Hoje** da MV como "Revisão interna" e, para o cliente, fica "Em produção".
+2. Quem é Equipe ou Admin (ex.: Bete) abre o post e escolhe **Aprovar e liberar para o cliente** ou **Pedir ajuste interno** (com o que mudar).
+3. Ajuste pedido aparece no Hoje e em Feedbacks. Depois de corrigir a arte (se o arquivo mudou, troque o `id`, ex.: `r05` → `r05b`, e mantenha `"interno": true`), escolha **Ajuste feito: liberar para o cliente** ou **Ajuste feito: nova revisão interna**.
+4. Um post que já está com o cliente pode voltar para a MV pelo botão "Tirar do cliente e mandar para revisão interna".
+
+## Mudar datas em massa
+
+Posts do projeto → **Mudar datas em massa** → escolha os posts (atalho "Todos ainda não publicados") → número de dias (+7 = uma semana para frente; negativo volta) → clique duas vezes para confirmar. O cliente vê as datas novas na hora. Para desfazer, mova de volta com o número negativo.
+
 ## Clientes no GitHub
 Cada cliente migra quando a pasta dele entra em `projetos/<cliente>/` no repositório (sem `media` e sem páginas de leads). Depois de migrar, posts, planos e páginas desse cliente **só mudam pelo GitHub**: mexer no FTP da pasta antiga não muda mais nada no portal. Já estão no GitHub: **SJL** e **UNNIO** (a página de leads da UNNIO fica só no servidor).
 

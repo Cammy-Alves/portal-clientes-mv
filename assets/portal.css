@@ -100,6 +100,8 @@ h1,h2,h3{line-height:1.15}
 .st.programado{background:var(--prog-bg);color:var(--prog-tx)}
 .st.publicado{background:var(--ok-tx);color:#fff}
 .st.producao{background:var(--prod-bg);color:var(--prod-tx)}
+.st.interno{background:#FFF3D6;color:#6E4300;box-shadow:inset 0 0 0 2px #EBCB85}
+.st.interno_ajuste{background:var(--aj-bg);color:var(--aj-tx);box-shadow:inset 0 0 0 2px #F2B8A6}
 
 /* avisos */
 .aviso{border-radius:12px;padding:14px 18px;margin:0 0 18px;font-size:16px;background:#fff;box-shadow:inset 4px 0 0 var(--ameixa),var(--sombra)}

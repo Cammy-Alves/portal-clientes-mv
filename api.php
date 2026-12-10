@@ -32,15 +32,37 @@ $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in) || !csrf_ok(isset($in['csrf']) ? $in['csrf'] : '')) json_saida(['erro' => 'A página expirou. Recarregue e tente de novo.'], 403);
 if (!pode_aprovar($u, $p)) json_saida(['erro' => 'Seu acesso a este projeto é só de leitura.'], 403);
 
+/* Mudar datas em massa (só MV): {acao:'mover_datas', ids:[...], dias:7} */
+if (isset($in['acao']) && $in['acao'] === 'mover_datas') {
+  if (!eh_mv($u)) json_saida(['erro' => 'Só a MV muda datas.'], 403);
+  $dias = (int)(isset($in['dias']) ? $in['dias'] : 0);
+  if ($dias === 0 || abs($dias) > 120) json_saida(['erro' => 'Escolha de 1 a 120 dias.'], 400);
+  $quais = isset($in['ids']) && is_array($in['ids']) ? array_map('strval', $in['ids']) : [];
+  $n = 0;
+  foreach (posts_do_projeto($p) as $r) {
+    if (!in_array($r['id'], $quais, true)) continue;
+    $nova = date('Y-m-d', strtotime($r['date'] . ' 12:00 ' . ($dias > 0 ? '+' : '') . $dias . ' days'));
+    $orig = isset($r['date_original']) ? $r['date_original'] : $r['date'];
+    gravar_revisao($p, $r['id'], 'data', 'data', 'Mudança em massa: ' . ($dias > 0 ? '+' : '') . $dias . ' dias', $nova === $orig ? null : $nova, $u);
+    $n++;
+  }
+  json_saida(['ok' => true, 'movidos' => $n, 'rev' => (object)estado_revisoes($p)]);
+}
+
 $ids = array_column(posts_do_projeto($p), 'id');
 $idsPlano = array_column(itens_plano($p), 'id');
 $id = isset($in['id']) ? (string)$in['id'] : '';
 $campo = isset($in['campo']) ? (string)$in['campo'] : '';
 $okPost = in_array($id, $ids, true) && in_array($campo, ['arte', 'legenda', 'texto'], true);
 $okPlano = in_array($id, $idsPlano, true) && $campo === 'plano';
-$okPub = in_array($id, $ids, true) && in_array($campo, ['publicacao', 'data'], true);
-if ($okPub && !eh_mv($u)) json_saida(['erro' => 'Só a MV altera publicação e data.'], 403);
+$okPub = in_array($id, $ids, true) && in_array($campo, ['publicacao', 'data', 'interno'], true);
+if ($okPub && !eh_mv($u)) json_saida(['erro' => 'Só a MV altera publicação, data e revisão interna.'], 403);
 if (!$okPost && !$okPlano && !$okPub) json_saida(['erro' => 'Item inválido.'], 400);
+// O cliente só responde posts que a MV já liberou.
+if ($okPost && !eh_mv($u)) {
+  $revAtual = estado_revisoes($p);
+  foreach (posts_do_projeto($p) as $r) if ($r['id'] === $id && estado_interno($r, $revAtual) !== 'liberado') json_saida(['erro' => 'Este post ainda está com a MV.'], 403);
+}
 
 $status = null; $nota = null; $texto = null;
 if ($campo === 'texto') {
@@ -49,6 +71,11 @@ if ($campo === 'texto') {
   $v = trim(isset($in['data']) ? (string)$in['data'] : '');
   if ($v !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) || !strtotime($v))) json_saida(['erro' => 'Data inválida.'], 400);
   $status = 'data'; $nota = ''; $texto = $v !== '' ? $v : null;
+} elseif ($campo === 'interno') {
+  $status = isset($in['status']) ? (string)$in['status'] : '';
+  if (!in_array($status, ['revisao', 'liberado', 'ajuste'], true)) json_saida(['erro' => 'Status de revisão inválido.'], 400);
+  $nota = mb_substr(trim(isset($in['nota']) ? (string)$in['nota'] : ''), 0, 3000);
+  if ($status === 'ajuste' && $nota === '') json_saida(['erro' => 'Escreva o que precisa mudar.'], 400);
 } elseif ($campo === 'publicacao') {
   $status = isset($in['status']) ? (string)$in['status'] : '';
   if (!in_array($status, ['nao', 'programado', 'publicado'], true)) json_saida(['erro' => 'Status de publicação inválido.'], 400);

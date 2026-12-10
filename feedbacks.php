@@ -20,7 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $rid = isset($_POST['rid']) ? (int)$_POST['rid'] : 0;
   $msg = 'Não foi possível. Recarregue a página e tente de novo.';
   if (csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '') && in_array($pp, array_column($projs, 'slug'), true)) {
-    if ($acao === 'feito' && in_array($campo, ['arte', 'legenda', 'plano'], true)) {
+    if ($acao === 'feito' && $campo === 'interno') {
+      gravar_revisao($pp, $post, 'interno', 'liberado', 'Ajuste interno feito', null, $u);
+      $msg = 'Ajuste interno feito. O post foi liberado para o cliente.';
+    } elseif ($acao === 'feito' && in_array($campo, ['arte', 'legenda', 'plano'], true)) {
       gravar_revisao($pp, $post, $campo, 'pendente', 'Ajuste feito pela MV', null, $u);
       $msg = 'Ajuste marcado como feito. O item voltou para o cliente aprovar.';
     } elseif ($acao === 'visto') {
@@ -63,9 +66,9 @@ foreach ($projs as $pr) {
   }
 }
 
-$CAMPO = ['arte' => 'Arte / vídeo', 'legenda' => 'Legenda', 'texto' => 'Legenda editada', 'plano' => 'Aprovação', 'publicacao' => 'Publicação', 'data' => 'Data de postagem'];
-$LBL = ['aprovado' => 'Aprovado', 'ajuste' => 'Ajuste pedido', 'pendente' => 'Pendente', 'nao' => 'Não programado', 'programado' => 'Programado', 'publicado' => 'Publicado', 'data' => 'Data alterada'];
-$CLS = ['aprovado' => 'aprovado', 'ajuste' => 'ajuste', 'pendente' => 'aguardando', 'programado' => 'programado', 'publicado' => 'publicado'];
+$CAMPO = ['arte' => 'Arte / vídeo', 'legenda' => 'Legenda', 'texto' => 'Legenda editada', 'plano' => 'Aprovação', 'publicacao' => 'Publicação', 'data' => 'Data de postagem', 'interno' => 'Revisão interna'];
+$LBL = ['aprovado' => 'Aprovado', 'ajuste' => 'Ajuste pedido', 'pendente' => 'Pendente', 'nao' => 'Não programado', 'programado' => 'Programado', 'publicado' => 'Publicado', 'data' => 'Data alterada', 'revisao' => 'Em revisão interna', 'liberado' => 'Liberado ao cliente'];
+$CLS = ['aprovado' => 'aprovado', 'ajuste' => 'ajuste', 'pendente' => 'aguardando', 'programado' => 'programado', 'publicado' => 'publicado', 'revisao' => 'interno', 'liberado' => 'aprovado'];
 
 $linhas = [];
 foreach ($projs as $pr) {
@@ -143,7 +146,7 @@ tr.arq td{opacity:.6}
         ?></td>
         <td><?= h($l['by']) ?></td>
         <td class="acs"><?php $base = csrf_campo() . '<input type="hidden" name="projeto" value="' . h($l['p']) . '"><input type="hidden" name="post" value="' . h($l['id']) . '"><input type="hidden" name="rid" value="' . (int)$l['rid'] . '"><input type="hidden" name="volta" value="' . h('?' . (isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '')) . '">';
-          if ($l['atual'] && $l['status'] === 'ajuste'): ?><form method="post"><?= $base ?><input type="hidden" name="acao" value="feito"><input type="hidden" name="campo" value="<?= h($l['campo']) ?>"><button class="btn ok peq" title="Volta para o cliente aprovar">Ajuste feito</button></form> <?php endif;
+          if ($l['atual'] && $l['status'] === 'ajuste'): ?><form method="post"><?= $base ?><input type="hidden" name="acao" value="feito"><input type="hidden" name="campo" value="<?= h($l['campo']) ?>"><button class="btn ok peq" title="<?= $l['campo'] === 'interno' ? 'Libera o post para o cliente' : 'Volta para o cliente aprovar' ?>"><?= $l['campo'] === 'interno' ? 'Ajuste feito: liberar' : 'Ajuste feito' ?></button></form> <?php endif;
           if ($l['atual'] && $l['status'] === 'texto'): ?><form method="post"><?= $base ?><input type="hidden" name="acao" value="visto"><button class="btn ok peq" title="Tira da lista Para fazer">Marcar como vista</button></form> <?php endif;
           if ($l['arq']): ?><form method="post"><?= $base ?><input type="hidden" name="acao" value="restaurar"><button class="btn peq">Restaurar</button></form><?php
           else: ?><form method="post"><?= $base ?><input type="hidden" name="acao" value="arquivar"><button type="button" class="btn link" data-arq>Arquivar</button><button class="btn peq" hidden>Confirmar: arquivar</button></form><?php endif; ?></td>

@@ -539,12 +539,25 @@ function modulo_por_tipo($slug, $tipo) {
   return null;
 }
 
+/* ---------- Revisão interna da MV ----------
+ * Antes de ir para o cliente, o post pode passar por uma revisão de alguém da MV.
+ * Estado (campo 'interno' no banco): revisao | ajuste | liberado.
+ * Post novo com "interno": true no data.json começa em revisão; os demais já estão liberados.
+ */
+function estado_interno($r, $rev) {
+  if (isset($rev[$r['id']]['interno']['s'])) return $rev[$r['id']]['interno']['s'];
+  return !empty($r['interno']) ? 'revisao' : 'liberado';
+}
+
 /* ---------- Status de cada post (o mesmo cálculo é feito no navegador, em painel.php) ---------- */
-function status_post($r, $rev) {
+function status_post($r, $rev, $mv = null) {
+  if ($mv === null) $mv = eh_mv(usuario_atual());
   $o = isset($rev[$r['id']]) ? $rev[$r['id']] : [];
   $pub = isset($o['publicacao']['s']) ? $o['publicacao']['s'] : '';
   if ($pub === 'publicado') return 'publicado';
   if (empty($r['media'])) return 'producao';
+  $int = estado_interno($r, $rev);
+  if ($int !== 'liberado') return $mv ? ($int === 'ajuste' ? 'interno_ajuste' : 'interno') : 'producao';
   $a = isset($o['arte']['s']) ? $o['arte']['s'] : 'pendente';
   $l = isset($o['legenda']['s']) ? $o['legenda']['s'] : 'pendente';
   if ($a === 'ajuste' || $l === 'ajuste') return 'ajuste';
@@ -553,7 +566,7 @@ function status_post($r, $rev) {
 }
 
 function rotulo_status($k, $mv) {
-  $c = ['aguardando' => 'Esperando você', 'ajuste' => 'Em ajuste pela MV', 'aprovado' => 'Aprovado', 'programado' => 'Programado', 'publicado' => 'Publicado', 'producao' => 'Em produção'];
+  $c = ['aguardando' => 'Esperando você', 'ajuste' => 'Em ajuste pela MV', 'aprovado' => 'Aprovado', 'programado' => 'Programado', 'publicado' => 'Publicado', 'producao' => 'Em produção', 'interno' => 'Revisão interna', 'interno_ajuste' => 'Ajuste interno'];
   $m = ['aguardando' => 'Com o cliente', 'ajuste' => 'Ajuste pedido'];
   return ($mv && isset($m[$k])) ? $m[$k] : $c[$k];
 }

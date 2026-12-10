@@ -18,7 +18,7 @@ $hoje = hoje_projeto($p);
 
 $mPosts = modulo_por_tipo($p, 'posts');
 $urlPosts = $mPosts ? url_modulo($p, $mPosts) : '';
-$cont = ['aguardando' => 0, 'ajuste' => 0, 'aprovado' => 0, 'programado' => 0, 'publicado' => 0, 'producao' => 0];
+$cont = ['aguardando' => 0, 'ajuste' => 0, 'aprovado' => 0, 'programado' => 0, 'publicado' => 0, 'producao' => 0, 'interno' => 0, 'interno_ajuste' => 0];
 $stp = [];
 foreach ($posts as $r) { $k = status_post($r, $rev); $stp[$r['id']] = $k; $cont[$k]++; }
 $proximos = array_values(array_filter($posts, function ($r) use ($hoje, $stp) { return $r['date'] >= $hoje && $stp[$r['id']] !== 'publicado'; }));

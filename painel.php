@@ -13,7 +13,7 @@ $mv = eh_mv($u);
 $pode = pode_aprovar($u, $p);
 $mp = modulo_por_tipo($p, 'posts');
 $modAtual = isset($_GET['m']) ? (string)$_GET['m'] : ($mp ? $mp['id'] : 'conteudo');
-$filtroIni = isset($_GET['f']) && in_array($_GET['f'], ['pend', 'adj', 'ok', 'all'], true) ? $_GET['f'] : 'all';
+$filtroIni = isset($_GET['f']) && in_array($_GET['f'], ['int', 'pend', 'adj', 'ok', 'all'], true) ? $_GET['f'] : 'all';
 $visao = isset($_GET['v']) && $_GET['v'] === 'agenda' ? 'agenda' : 'lista';
 $rev0 = estado_revisoes($p);
 ?><!DOCTYPE html>
@@ -107,6 +107,8 @@ textarea.leg-ed{min-height:360px}
 .chip.programado{background:var(--prog-bg);color:var(--prog-tx)}
 .chip.publicado{background:var(--ok-tx);color:#fff}
 .chip.producao{background:var(--prod-bg);color:var(--prod-tx)}
+.chip.interno{background:#FFF3D6;color:#6E4300;box-shadow:inset 0 0 0 2px #EBCB85}.chip.interno_ajuste{background:var(--aj-bg);color:var(--aj-tx)}
+.estado.interno{background:#FFF3D6}.estado.interno_ajuste{background:var(--aj-bg)}
 .chip:hover{filter:brightness(.96)}
 .legenda-cores{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .agenda-lista{list-style:none;margin:0;padding:0}
@@ -119,14 +121,28 @@ textarea.leg-ed{min-height:360px}
 <?= topo_html($u, $p, $info, $modAtual, pendencias($p, $rev0)) ?>
 <div class="barra">
   <div><h1 id="titulo">Posts</h1><p class="res" id="resumo">Carregando…</p></div>
+  <div class="acoes">
+  <?php if ($mv): ?><button class="btn peq" id="abrir-datas" aria-expanded="false" aria-controls="datas">Mudar datas em massa</button><?php endif; ?>
   <div class="troca" role="group" aria-label="Como ver os posts"><button data-v="lista" aria-pressed="<?= $visao === 'lista' ? 'true' : 'false' ?>">Um a um</button><button data-v="agenda" aria-pressed="<?= $visao === 'agenda' ? 'true' : 'false' ?>">Calendário</button></div>
+  </div>
 </div>
 <div class="area">
   <?php if (!$pode): ?><div class="aviso">Seu acesso a este projeto é de leitura: você vê os posts, e a aprovação fica com quem aprova pela sua empresa.</div><?php endif; ?>
+  <?php if ($mv): ?><section class="cartao" id="datas" hidden style="margin-bottom:20px" aria-labelledby="t-datas">
+    <h2 id="t-datas" class="t" style="font-size:22px">Mudar datas em massa</h2>
+    <p class="suave" style="margin:4px 0 14px">Escolha os posts e quantos dias mover. O cliente vê as datas novas na hora. Dá para desfazer movendo de volta.</p>
+    <div class="acoes" style="margin-bottom:12px"><label for="dias" style="font-weight:600">Mover</label>
+      <button class="btn peq" type="button" data-dias="-1" aria-label="Um dia a menos">−</button><input id="dias" type="number" value="7" min="-120" max="120" style="width:96px;text-align:center"><button class="btn peq" type="button" data-dias="1" aria-label="Um dia a mais">+</button>
+      <span>dias <span class="suave">(número negativo volta para trás)</span></span></div>
+    <div class="pilulas" style="margin-bottom:10px"><button type="button" data-sel="nao_pub">Todos ainda não publicados</button><button type="button" data-sel="esp">Só os que esperam o cliente</button><button type="button" data-sel="nada">Desmarcar todos</button></div>
+    <div id="datas-lista" style="max-height:360px;overflow:auto;border-radius:12px;box-shadow:var(--sombra);padding:6px 12px"></div>
+    <div class="acoes" style="margin-top:16px"><button class="btn prim" id="mover-datas" type="button">Mover</button><button class="btn" type="button" id="fechar-datas">Cancelar</button><span class="dica" id="datas-aviso" aria-live="polite"></span></div>
+  </section><?php endif; ?>
   <div id="v-lista" <?= $visao === 'agenda' ? 'hidden' : '' ?>>
     <div class="revisao">
       <aside class="lado">
         <div class="pilulas" role="group" aria-label="Filtrar posts">
+          <?php if ($mv): ?><button data-f="int" aria-pressed="false">Revisão interna</button><?php endif; ?>
           <button data-f="pend" aria-pressed="false"><?= $mv ? 'Com o cliente' : 'Para aprovar' ?></button>
           <button data-f="adj" aria-pressed="false">Em ajuste</button>
           <button data-f="ok" aria-pressed="false">Aprovados</button>
@@ -150,7 +166,7 @@ textarea.leg-ed{min-height:360px}
     </div>
     <div class="cal" id="cal"></div>
     <div class="legenda-cores" aria-label="Cores">
-      <span class="st aguardando"><?= $mv ? 'Com o cliente' : 'Esperando você' ?></span><span class="st ajuste"><?= $mv ? 'Ajuste pedido' : 'Em ajuste pela MV' ?></span><span class="st aprovado">Aprovado</span><span class="st programado">Programado</span><span class="st publicado">Publicado</span><span class="st producao">Em produção</span>
+      <span class="st aguardando"><?= $mv ? 'Com o cliente' : 'Esperando você' ?></span><span class="st ajuste"><?= $mv ? 'Ajuste pedido' : 'Em ajuste pela MV' ?></span><span class="st aprovado">Aprovado</span><span class="st programado">Programado</span><span class="st publicado">Publicado</span><span class="st producao">Em produção</span><?php if ($mv): ?><span class="st interno">Revisão interna</span><?php endif; ?>
     </div>
   </div>
 </div>
@@ -173,33 +189,44 @@ const fmtD=iso=>{const [y,m,d]=iso.split('-');return {d:+d,m:+m-1,y:+y}};
 const part=(id,k)=>(REV[id]||{})[k]||{};
 const ps=(id,k)=>part(id,k).s||'pendente';
 const o_peca=r=>r.kind==='video'?'o vídeo':'a arte', no_peca=r=>r.kind==='video'?'No vídeo':'Na arte';
+const interno=r=>part(r.id,'interno').s||(r.interno?'revisao':'liberado');
 function status(r){const pub=ps(r.id,'publicacao');if(pub==='publicado')return'publicado';if(!r.media)return'producao';
+  const it=interno(r);if(it!=='liberado')return MV?(it==='ajuste'?'interno_ajuste':'interno'):'producao';
   const a=ps(r.id,'arte'),l=ps(r.id,'legenda');if(a==='ajuste'||l==='ajuste')return'ajuste';
   if(a==='aprovado'&&l==='aprovado')return pub==='programado'?'programado':'aprovado';return'aguardando'}
-const LBL={aguardando:MV?'Com o cliente':'Esperando você',ajuste:MV?'Ajuste pedido':'Em ajuste pela MV',aprovado:'Aprovado',programado:'Programado',publicado:'Publicado',producao:'Em produção'};
-const GRUPO=k=>k==='aguardando'?'pend':k==='ajuste'?'adj':(k==='aprovado'||k==='programado'||k==='publicado')?'ok':'outro';
+const LBL={aguardando:MV?'Com o cliente':'Esperando você',ajuste:MV?'Ajuste pedido':'Em ajuste pela MV',aprovado:'Aprovado',programado:'Programado',publicado:'Publicado',producao:'Em produção',interno:'Revisão interna',interno_ajuste:'Ajuste interno'};
+const GRUPO=k=>k==='aguardando'?'pend':k==='ajuste'?'adj':(k==='aprovado'||k==='programado'||k==='publicado')?'ok':(k==='interno'||k==='interno_ajuste')?'int':'outro';
 const quando=o=>o&&o.at?new Date(o.at).toLocaleString('pt-BR',{timeZone:FUSO,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3000)}
 function revTxt(r){const t=(REV[r.id]||{}).texto;return t&&t.v!=null?t.v:null}
 function capOf(r){const v=revTxt(r);return v!=null?v:r.caption}
-function contagem(){const c={aguardando:0,ajuste:0,aprovado:0,programado:0,publicado:0,producao:0};DATA.forEach(r=>c[status(r)]++);return c}
+function contagem(){const c={aguardando:0,ajuste:0,aprovado:0,programado:0,publicado:0,producao:0,interno:0,interno_ajuste:0};DATA.forEach(r=>c[status(r)]++);return c}
 function resumo(){const c=contagem();const p=[];
   if(c.aguardando)p.push(`<b style="color:var(--ameixa)">${c.aguardando} ${MV?'com o cliente':(PODE?'para você aprovar':'esperando aprovação')}</b>`);
+  if(MV&&c.interno+c.interno_ajuste)p.push(`<b style="color:#6E4300">${c.interno+c.interno_ajuste} na revisão interna</b>`);
   if(c.ajuste)p.push(`${c.ajuste} em ajuste`);p.push(`${c.aprovado+c.programado+c.publicado} aprovados`);
   $('#resumo').innerHTML=DATA.length+' posts · '+p.join(' · ');
-  document.querySelectorAll('[data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===filtro);if(b.dataset.f==='pend')b.textContent=(MV?'Com o cliente':'Para aprovar')+(c.aguardando?` (${c.aguardando})`:'')});
+  document.querySelectorAll('[data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===filtro);if(b.dataset.f==='int')b.textContent='Revisão interna'+(c.interno+c.interno_ajuste?` (${c.interno+c.interno_ajuste})`:'');if(b.dataset.f==='pend')b.textContent=(MV?'Com o cliente':'Para aprovar')+(c.aguardando?` (${c.aguardando})`:'')});
   $('#resumo4').innerHTML=[[c.aguardando,MV?'com o cliente':(PODE?'esperando você':'esperando aprovação')],[c.ajuste,MV?'ajustes pedidos':'em ajuste pela MV'],[c.programado,c.programado===1?'programado':'programados'],[c.publicado,c.publicado===1?'publicado':'publicados']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}
 function renderLista(){let html='',ultM=-1;
   DATA.forEach((r,i)=>{const k=status(r);if(filtro!=='all'&&GRUPO(k)!==filtro)return;const f=fmtD(r.date);
     if(f.m!==ultM){html+=`<li class="mes">${MES[f.m]} ${f.y}</li>`;ultM=f.m}
     html+=`<li><button class="linha" data-i="${i}" aria-current="${cur===i}"><span class="d">${String(f.d).padStart(2,'0')}<small>${esc(r.wd)}</small></span><span class="t">${esc(r.title)}<span class="sub">${esc(String(r.fmt||'').split(' · ')[0])}<span class="st ${k}">${LBL[k]}</span></span></span></button></li>`});
-  $('#lista').innerHTML=html||`<li class="suave" style="padding:10px 6px">${filtro==='pend'?(MV?'Nada com o cliente.':'Nada esperando você. Tudo em dia!'):'Nenhum post aqui.'}</li>`}
+  $('#lista').innerHTML=html||`<li class="suave" style="padding:10px 6px">${filtro==='pend'?(MV?'Nada com o cliente.':'Nada esperando você. Tudo em dia!'):filtro==='int'?'Nada na revisão interna.':'Nenhum post aqui.'}</li>`}
 function estadoHTML(r,k){const a=part(r.id,'arte'),l=part(r.id,'legenda'),pub=part(r.id,'publicacao');
   if(k==='publicado')return `<div><b>Publicado</b><div class="quando">${quando(pub)}</div></div>${pub.valor?`<a href="${esc(pub.valor)}" target="_blank" rel="noopener">Ver o post publicado ↗</a>`:''}`;
   if(k==='programado')return `<div><b>Aprovado e programado</b><div class="quando">Vai ao ar em ${fmtD(r.date).d} de ${MES[fmtD(r.date).m]}</div></div>`;
   if(k==='aprovado'){const ult=[a,l].filter(x=>x.at).sort((x,y)=>x.at<y.at?1:-1)[0];return `<div><b>Aprovado</b><div class="quando">${ult?esc(ult.by)+' · '+quando(ult):''}</div></div>`}
   if(k==='ajuste'){const notas=[['arte',a],['legenda',l]].filter(([,o])=>o.s==='ajuste');
     return `<div style="flex:1 1 100%"><b>${MV?'Ajuste pedido pelo cliente':'Pedido de ajuste enviado. A MV está cuidando disso.'}</b>${notas.map(([kk,o])=>`<div class="pedido"><b style="font-size:14px">${kk==='arte'?no_peca(r):'Na legenda'}:</b> ${esc(o.note)}<div class="quando">${esc(o.by)} · ${quando(o)}</div></div>`).join('')}</div>`}
+  if(k==='interno'){const o=part(r.id,'interno');const volta=/Ajuste interno feito/.test(o.note||'');
+    return `<div style="flex:1 1 320px"><b>Revisão interna da MV</b><div class="quando">${volta?'Ajuste feito. Confira de novo antes de liberar.':'O cliente ainda não vê este post. Revise e libere.'}${o.at?' · '+esc(o.by)+' · '+quando(o):''}</div></div>
+    <div class="acoes"><button class="btn ok" data-int="liberado">Aprovar e liberar para o cliente</button><button class="btn" data-a="pedirint">Pedir ajuste interno</button></div>
+    <div class="pergunta" id="pergunta-int" style="flex:1 1 100%"><label class="campo" for="nota-int" style="margin-top:0">O que precisa mudar antes de ir para o cliente?</label><textarea id="nota-int" rows="3"></textarea>
+    <div class="acoes" style="margin-top:12px"><button class="btn prim" data-int="ajuste">Enviar pedido de ajuste interno</button><button class="btn" data-a="cancelarint">Cancelar</button></div></div>`}
+  if(k==='interno_ajuste'){const o=part(r.id,'interno');
+    return `<div style="flex:1 1 100%"><b>Ajuste interno pedido</b><div class="pedido">${esc(o.note)}<div class="quando">${esc(o.by)} · ${quando(o)}</div></div></div>
+    <div class="acoes"><button class="btn ok" data-int="liberado" data-nota="Ajuste interno feito">Ajuste feito: liberar para o cliente</button><button class="btn" data-int="revisao" data-nota="Ajuste interno feito">Ajuste feito: nova revisão interna</button></div>`}
   if(k==='producao')return `<div><b>Em produção</b><div class="quando">${esc(r.pend||'A peça aparece aqui quando estiver pronta para aprovação.')}</div></div>`;
   const vol=[a,l].some(o=>o.s==='pendente'&&/Ajuste feito/.test(o.note||''));
   if(MV)return `<div><b>Esperando a aprovação do cliente</b><div class="quando">${vol?'Ajuste feito e devolvido ao cliente.':'O cliente ainda não respondeu.'}</div></div>`;
@@ -232,6 +259,7 @@ function mvHTML(r,k){if(!MV)return'';const pub=part(r.id,'publicacao');const s=p
   const aviso=RODAPE&&t.trim()&&!t.includes(RODAPE)&&!RODAPE_EXC.includes(r.id)?' · falta o aviso: '+esc(RODAPE):'';
   const ajustes=['arte','legenda'].filter(x=>ps(r.id,x)==='ajuste');
   return `<div class="caixa-mv"><h4>Área da MV · o cliente não vê</h4>
+   ${k==='aguardando'?`<div class="lin"><span>Revisão</span><button class="btn peq" data-int="revisao" data-nota="Voltou para revisão interna">Tirar do cliente e mandar para revisão interna</button></div>`:''}
    ${ajustes.length?`<div class="lin"><button class="btn prim peq" data-a="feito">Ajuste feito: devolver para aprovação</button><span class="dica">Suba a peça ou a legenda nova antes, se mudou.</span></div>`:''}
    <div class="lin"><span>Publicação</span><span class="seg" role="group" aria-label="Publicação">${[['nao','Não programado'],['programado','Programado'],['publicado','Publicado']].map(([v,tt])=>`<button data-pub="${v}" aria-pressed="${s===v}">${tt}</button>`).join('')}</span></div>
    <div class="lin"><span>Data</span><input type="date" id="pdata" value="${esc(r.date)}"><button class="btn peq" data-a="salvardata">Mudar data</button>${r.date_original?`<button class="btn link" data-a="dataoriginal">Voltar para ${fmtD(r.date_original).d}/${fmtD(r.date_original).m+1}</button>`:''}</div>
@@ -269,6 +297,14 @@ function renderAgenda(){iniMes();const {y,m}=mesVis;$('#mes-titulo').textContent
 function trocarVisao(v){visao=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#v-lista').hidden=v!=='lista';$('#v-agenda').hidden=v!=='agenda';
   try{const u=new URL(location.href);if(v==='agenda')u.searchParams.set('v','agenda');else u.searchParams.delete('v');history.replaceState(null,'',u)}catch(e){}
   if(v==='agenda')renderAgenda()}
+/* mudar datas em massa (MV) */
+const SEL=new Set();let confirmar=false;
+const somaDias=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const ddmm=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+function selecionar(tipo){SEL.clear();DATA.forEach(r=>{const k=status(r);if(tipo==='nao_pub'&&k!=='publicado')SEL.add(r.id);if(tipo==='esp'&&k==='aguardando')SEL.add(r.id)});renderDatas()}
+function renderDatas(){const box=$('#datas-lista');if(!box)return;const n=parseInt($('#dias').value,10)||0;confirmar=false;
+  box.innerHTML=DATA.map(r=>{const k=status(r);return `<label class="check" style="padding:8px 0;border-bottom:1px solid var(--linha);margin:0"><input type="checkbox" data-pid="${esc(r.id)}" ${SEL.has(r.id)?'checked':''}><span style="flex:1"><b style="font-variant-numeric:tabular-nums">${ddmm(r.date)}${SEL.has(r.id)&&n?' → '+ddmm(somaDias(r.date,n)):''}</b> · ${esc(r.title)} <span class="st ${k}" style="font-size:12px;padding:1px 8px">${LBL[k]}</span></span></label>`}).join('');
+  const b=$('#mover-datas');b.textContent=SEL.size&&n?`Mover ${SEL.size} post${SEL.size>1?'s':''} ${n>0?n+' dia'+(Math.abs(n)>1?'s':'')+' para frente':Math.abs(n)+' dia'+(Math.abs(n)>1?'s':'')+' para trás'}`:'Mover';b.disabled=!SEL.size||!n;$('#datas-aviso').textContent=''}
 function renderTudo(){resumo();renderLista();renderDetalhe();if(visao==='agenda')renderAgenda()}
 async function enviar(corpo){
   try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(Object.assign({csrf:CSRF},corpo))});
@@ -279,10 +315,20 @@ async function enviar(corpo){
   catch(e){toast('Sem conexão. A ação não foi salva.');return false}}
 function proximoPendente(){for(let j=1;j<=DATA.length;j++){const i=(cur+j)%DATA.length;if(status(DATA[i])==='aguardando')return i}return null}
 function escolher(i){cur=i;try{history.replaceState(null,'','#'+DATA[cur].id)}catch(e){}renderLista();renderDetalhe();const row=document.querySelector(`.linha[data-i="${i}"]`);if(row)row.scrollIntoView({block:'nearest'})}
-document.addEventListener('change',ev=>{if(ev.target.closest('.onde')&&cur!==null)atualizaEfeito(DATA[cur])});
+document.addEventListener('change',ev=>{if(ev.target.closest('.onde')&&cur!==null)atualizaEfeito(DATA[cur]);
+  if(ev.target.dataset&&ev.target.dataset.pid){ev.target.checked?SEL.add(ev.target.dataset.pid):SEL.delete(ev.target.dataset.pid);renderDatas()}});
+document.addEventListener('input',ev=>{if(ev.target.id==='dias')renderDatas()});
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.v){trocarVisao(b.dataset.v);return}
+  if(b.id==='abrir-datas'){const s=$('#datas');s.hidden=!s.hidden;b.setAttribute('aria-expanded',!s.hidden);if(!s.hidden){if(!SEL.size)selecionar('nao_pub');else renderDatas();s.scrollIntoView({behavior:'smooth',block:'start'})}return}
+  if(b.id==='fechar-datas'){$('#datas').hidden=true;$('#abrir-datas').setAttribute('aria-expanded','false');return}
+  if(b.dataset.sel){if(b.dataset.sel==='nada'){SEL.clear();renderDatas()}else selecionar(b.dataset.sel);return}
+  if(b.dataset.dias){$('#dias').value=(parseInt($('#dias').value,10)||0)+ +b.dataset.dias;renderDatas();return}
+  if(b.id==='mover-datas'){const n=parseInt($('#dias').value,10)||0;if(!SEL.size||!n)return;
+    if(!confirmar){confirmar=true;b.textContent='Confirmar: mover '+SEL.size+' post'+(SEL.size>1?'s':'');$('#datas-aviso').textContent='Confira a lista acima e clique de novo para confirmar.';return}
+    b.disabled=true;try{const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({csrf:CSRF,acao:'mover_datas',ids:[...SEL],dias:n})});const j=await res.json().catch(()=>({}));
+      if(!res.ok){toast(j.erro||'Não foi possível mudar as datas.');b.disabled=false;return}toast(j.movidos+' post'+(j.movidos>1?'s':'')+' com data nova.');setTimeout(()=>location.reload(),900)}catch(e){toast('Sem conexão. Nada foi mudado.');b.disabled=false}return}
   if(b.dataset.mes!=null){const d=+b.dataset.mes;if(d===0)mesVis=null,iniMes();else{let mm=mesVis.m+d,yy=mesVis.y;if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}mesVis={y:yy,m:mm}}renderAgenda();return}
   if(b.dataset.abrir!=null){filtro='all';resumo();trocarVisao('lista');escolher(+b.dataset.abrir);$('#detalhe').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.f){filtro=b.dataset.f;resumo();renderLista();return}
@@ -290,7 +336,11 @@ document.addEventListener('click',async ev=>{
   if(b.dataset.nav){const n=cur+ +b.dataset.nav;if(DATA[n])escolher(n);return}
   if(cur===null)return;const r=DATA[cur];
   if(b.dataset.pub){b.disabled=true;if(await enviar({id:r.id,campo:'publicacao',status:b.dataset.pub,link:($('#publink')||{}).value||''})){toast('Publicação atualizada.');renderTudo()}b.disabled=false;return}
+  if(b.dataset.int){const st=b.dataset.int;let nota=b.dataset.nota||'';if(st==='ajuste'){nota=$('#nota-int').value.trim();if(!nota){toast('Escreva o que precisa mudar.');$('#nota-int').focus();return}}
+    b.disabled=true;if(await enviar({id:r.id,campo:'interno',status:st,nota})){toast(st==='liberado'?'Liberado: o cliente já pode aprovar.':st==='ajuste'?'Pedido de ajuste interno enviado.':'Voltou para a revisão interna.');renderTudo()}else b.disabled=false;return}
   const a=b.dataset.a;if(!a)return;
+  if(a==='pedirint'){$('#pergunta-int').classList.add('aberta');$('#nota-int').focus();return}
+  if(a==='cancelarint'){$('#pergunta-int').classList.remove('aberta');return}
   if(a==='pedir'){$('#pergunta').classList.add('aberta');atualizaEfeito(r);$('#nota').focus();return}
   if(a==='cancelar'){$('#pergunta').classList.remove('aberta');return}
   if(a==='reabrir'){$('#reaberto').hidden=false;b.hidden=true;return}
