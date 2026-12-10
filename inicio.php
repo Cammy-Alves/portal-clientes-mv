@@ -39,6 +39,20 @@ foreach (itens_plano($p) as $it) {
 $resumos = [];
 foreach (modulos_do_projeto($p, $u) as $m) { if ($m['tipo'] !== 'pagina') continue; $rs = resumo_do_modulo($p, $m); if (!empty($rs['numeros'])) { $m['resumo'] = $rs; $resumos[] = $m; } }
 
+/* O que tem em cada aba ("Na sua Central MV"). Pode vir pronto no projeto.json (campo "descricao" da aba). */
+function descricao_aba($m) {
+  if (!empty($m['descricao'])) return (string)$m['descricao'];
+  $t = mb_strtolower(isset($m['titulo']) ? $m['titulo'] : '');
+  if ($m['tipo'] === 'posts') return 'Veja e aprove os conteúdos, um por vez, e o calendário do mês.';
+  if ($m['tipo'] === 'plano') return 'Leia a proposta e aprove cada parte.';
+  if (!empty($m['plano'])) return 'Resultados da mídia paga e propostas de verba para aprovar.';
+  if (!empty($m['embed'])) return 'Relatório com os números atualizados.';
+  if (strpos($t, 'imprensa') !== false) return 'Onde a marca saiu na mídia e quanto isso vale em espaço.';
+  if (strpos($t, 'lead') !== false) return 'Quem deixou contato pela campanha. Uso restrito à diretoria.';
+  return 'Números e análises do trabalho da MV.';
+}
+$abas = array_values(array_filter(modulos_do_projeto($p, $u), function ($m) { return $m['tipo'] !== 'inicio'; }));
+
 /* Texto do topo */
 $nPend = $cont['aguardando'] + $nPlanoPend;
 $aRevisar = ($cont['aguardando'] + $cont['ajuste'] + $cont['aprovado'] + $cont['programado'] + $cont['publicado']) + $nPlanoTot;
@@ -52,7 +66,7 @@ if ($cont['aguardando']) $partes[] = $cont['aguardando'] . ($cont['aguardando'] 
 foreach ($planos as $pl) if ($pl['pend']) $partes[] = mb_strtolower(mb_substr($pl['rotulo'], 0, 1)) . mb_substr($pl['rotulo'], 1) . ($pl['n'] > 1 ? " ({$pl['pend']} itens)" : '');
 if (!$pode && !$mv) $lead = 'Seu acesso é para acompanhar: você vê tudo, e a aprovação fica com quem aprova pela sua empresa.';
 elseif ($partes) $lead = 'Para aprovar: ' . implode(' e ', $partes) . '.' . ($cont['ajuste'] ? ' ' . $cont['ajuste'] . ($cont['ajuste'] > 1 ? ' posts estão' : ' post está') . ' em ajuste pela MV.' : '');
-else $lead = $cont['ajuste'] ? $cont['ajuste'] . ($cont['ajuste'] > 1 ? ' posts estão' : ' post está') . ' em ajuste pela MV. Avisamos quando voltar.' : 'Quando a MV enviar algo novo, aparece aqui.';
+else $lead = ($cont['ajuste'] ? $cont['ajuste'] . ($cont['ajuste'] > 1 ? ' posts estão' : ' post está') . ' em ajuste pela MV. Avisamos quando voltar. ' : 'Nada esperando você agora. ') . ($resumos ? 'Veja abaixo como estão os resultados.' : 'Quando a MV enviar algo novo, aparece aqui.');
 
 $primeiroPlano = null; foreach ($planos as $pl) if ($pl['pend']) { $primeiroPlano = $pl; break; }
 $urlComecar = $cont['aguardando'] && $urlPosts ? $urlPosts . '&f=pend' : ($primeiroPlano ? $primeiroPlano['url'] : $urlPosts);
@@ -63,6 +77,7 @@ if ($aRevisar && ($pode || $mv)) {
 } else $hero .= '<div style="height:26px"></div>';
 $botoes = [];
 if ($nPend && $pode && !$mv) $botoes[] = '<a class="btn prim grande" href="' . h($urlComecar) . '">Começar a aprovar →</a>';
+elseif ($resumos && !$mv) $botoes[] = '<a class="btn prim grande" href="#res">Ver os resultados ↓</a>';
 if ($urlPosts) $botoes[] = '<a class="btn claro grande" href="' . h($urlPosts . '&v=agenda') . '">Ver o calendário</a>';
 if ($botoes) $hero .= '<div class="acoes">' . implode('', $botoes) . '</div>';
 
@@ -86,16 +101,22 @@ $whats = !empty($info['whatsapp']) ? preg_replace('/\D/', '', $info['whatsapp'])
 .res .escuro .miolo-c{max-width:70%}
 @media(max-width:700px){.res .escuro .miolo-c{max-width:100%}}
 .aprov-cards .cartao{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.na-central{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:40px;border-top:1px solid var(--linha)}
+.na-central li{border-bottom:1px solid var(--linha)}
+.na-central a{display:flex;flex-direction:column;gap:4px;padding:16px 4px;min-height:48px;text-decoration:none;color:var(--ink)}
+.na-central a:hover b{color:var(--rosa)}
+.na-central b{font-size:18px;color:var(--ameixa)}
+.na-central span{color:var(--texto2);font-size:16px}
 </style></head>
 <body>
 <?= topo_html($u, $p, $info, $mid, pendencias($p, $rev), $hero) ?>
 <main class="miolo">
 
-<?php if ($planos): ?>
+<?php $planosAbertos = array_filter($planos, function ($pl) { return $pl['pend'] || $pl['ajuste']; }); if ($planosAbertos): ?>
   <section class="secao aprov-cards" aria-labelledby="ap">
-    <div class="secao-cab"><h2 id="ap">Aprovações</h2></div>
+    <div class="secao-cab"><h2 id="ap"><?= $mv ? 'O que espera o cliente' : 'O que precisa de você' ?></h2></div>
     <div class="grade" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
-    <?php foreach ($planos as $pl): $tudo = $pl['ok'] === $pl['n']; $k = $pl['pend'] ? 'aguardando' : ($tudo ? 'aprovado' : 'ajuste'); ?>
+    <?php foreach ($planosAbertos as $pl): $tudo = $pl['ok'] === $pl['n']; $k = $pl['pend'] ? 'aguardando' : ($tudo ? 'aprovado' : 'ajuste'); ?>
       <div class="cartao"><div style="flex:1 1 220px">
         <p class="olho"><?= h($pl['rotulo']) ?></p>
         <p style="margin:0;font-weight:600;font-size:18px"><?= h($pl['n'] > 1 ? $pl['n'] . ' partes para aprovar' : $pl['titulo']) ?></p>
@@ -106,9 +127,28 @@ $whats = !empty($info['whatsapp']) ? preg_replace('/\D/', '', $info['whatsapp'])
   </section>
 <?php endif; ?>
 
+<?php if ($resumos): ?>
+  <section class="secao" aria-labelledby="res">
+    <div class="secao-cab"><h2 id="res">Como estamos indo</h2></div>
+    <div class="res">
+    <?php foreach ($resumos as $i => $m): $rs = $m['resumo']; $nums = $rs['numeros']; $d = isset($rs['destaque']) && isset($nums[(int)$rs['destaque']]) ? (int)$rs['destaque'] : 0; $big = $nums[$d]; unset($nums[$d]); $esc = $i === 0; ?>
+      <article class="cartao<?= $esc ? ' escuro' : '' ?>" style="flex:<?= $esc ? '3 1 520px' : '2 1 340px' ?>">
+        <div class="miolo-c">
+          <p class="olho"><?= h((isset($rs['titulo']) ? $rs['titulo'] : $m['titulo']) . (!empty($rs['data']) ? ' · ' . $rs['data'] : '')) ?></p>
+          <p class="grande-n"><?= h($big['valor']) ?></p>
+          <p class="sub"><?= h($big['rotulo']) ?></p>
+          <?php if ($nums): ?><div class="outros"><?php foreach ($nums as $n): ?><div><b><?= h($n['valor']) ?></b><span><?= h($n['rotulo']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
+          <a href="<?= h(url_modulo($p, $m)) ?>" style="font-weight:600">Ver <?= h(mb_strtolower(isset($m['titulo']) ? $m['titulo'] : 'detalhes')) ?> →</a>
+        </div>
+      </article>
+    <?php endforeach; ?>
+    </div>
+  </section>
+<?php endif; ?>
+
 <?php if ($mPosts): ?>
   <section class="secao" aria-labelledby="prox">
-    <div class="secao-cab"><h2 id="prox">Próximas publicações</h2><a href="<?= h($urlPosts . '&v=agenda') ?>">Ver o calendário completo →</a></div>
+    <div class="secao-cab"><h2 id="prox">O que vai ao ar</h2><a href="<?= h($urlPosts . '&v=agenda') ?>">Ver o calendário completo →</a></div>
     <?php if (!$proximos): ?><p class="suave">Nenhuma publicação marcada daqui para frente.</p><?php endif; ?>
     <div class="grade pubs">
     <?php foreach ($proximos as $r): $k = $stp[$r['id']]; $t = strtotime($r['date'] . ' 12:00'); ?>
@@ -123,22 +163,14 @@ $whats = !empty($info['whatsapp']) ? preg_replace('/\D/', '', $info['whatsapp'])
   </section>
 <?php endif; ?>
 
-<?php if ($resumos): ?>
-  <section class="secao" aria-labelledby="res">
-    <h2 id="res" class="t" style="margin-bottom:18px">Resultados</h2>
-    <div class="res">
-    <?php foreach ($resumos as $i => $m): $rs = $m['resumo']; $nums = $rs['numeros']; $d = isset($rs['destaque']) && isset($nums[(int)$rs['destaque']]) ? (int)$rs['destaque'] : 0; $big = $nums[$d]; unset($nums[$d]); $esc = $i === 0; ?>
-      <article class="cartao<?= $esc ? ' escuro' : '' ?>" style="flex:<?= $esc ? '3 1 520px' : '2 1 340px' ?>">
-        <div class="miolo-c">
-          <p class="olho"><?= h((isset($rs['titulo']) ? $rs['titulo'] : $m['titulo']) . (!empty($rs['data']) ? ' · ' . $rs['data'] : '')) ?></p>
-          <p class="grande-n"><?= h($big['valor']) ?></p>
-          <p class="sub"><?= h($big['rotulo']) ?></p>
-          <?php if ($nums): ?><div class="outros"><?php foreach ($nums as $n): ?><div><b><?= h($n['valor']) ?></b><span><?= h($n['rotulo']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
-          <a href="<?= h(url_modulo($p, $m)) ?>" style="font-weight:600">Ver <?= h(mb_strtolower(isset($m['titulo']) ? $m['titulo'] : 'detalhes')) ?> →</a>
-        </div>
-      </article>
+<?php if (count($abas) > 1): ?>
+  <section class="secao" aria-labelledby="na-central">
+    <div class="secao-cab"><h2 id="na-central">Na sua Central MV</h2></div>
+    <ul class="na-central">
+    <?php foreach ($abas as $m): ?>
+      <li><a href="<?= h(url_modulo($p, $m)) ?>"><b><?= h(isset($m['titulo']) ? $m['titulo'] : $m['id']) ?> →</b><span><?= h(descricao_aba($m)) ?></span></a></li>
     <?php endforeach; ?>
-    </div>
+    </ul>
   </section>
 <?php endif; ?>
 
