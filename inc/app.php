@@ -596,8 +596,9 @@ function pendencias($p, $rev) {
 function itens_plano($slug) {
   $itens = [];
   foreach (modulos_do_projeto($slug) as $m) {
-    if ($m['tipo'] !== 'plano' || empty($m['dados'])) continue;
-    $arq = arquivo_projeto($slug, basename($m['dados']));
+    $dados = $m['tipo'] === 'plano' ? (isset($m['dados']) ? $m['dados'] : '') : ($m['tipo'] === 'pagina' && !empty($m['plano']) ? $m['plano'] : '');
+    if ($dados === '') continue;
+    $arq = arquivo_projeto($slug, basename($dados));
     $d = $arq ? (json_decode(file_get_contents($arq), true) ?: []) : [];
     $rot = !empty($d['rotulo']) ? (string)$d['rotulo'] : 'Plano de mídia';
     foreach (isset($d['aprovacao']) ? $d['aprovacao'] : [] as $it) {

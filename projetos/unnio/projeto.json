@@ -65,19 +65,14 @@
    "tipo": "posts"
   },
   {
-   "id": "plano-midia",
-   "titulo": "Plano de mídia",
-   "tipo": "plano",
-   "dados": "plano-midia.json"
-  },
-  {
    "id": "performance",
    "titulo": "Anúncios",
    "tipo": "pagina",
    "arquivo": "performance.html",
    "resumo": {
     "titulo": "Resultados dos anúncios"
-   }
+   },
+   "plano": "plano-midia.json"
   },
   {
    "id": "imprensa",

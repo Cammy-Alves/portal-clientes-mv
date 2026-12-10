@@ -9,14 +9,19 @@ $p = isset($_GET['p']) ? (string)$_GET['p'] : '';
 if (!pode_ver($u, $p)) pagina_erro(404, 'Projeto não encontrado.');
 $mid = isset($_GET['m']) ? (string)$_GET['m'] : '';
 $m = modulo_do_projeto($p, $mid);
-if (!$m) pagina_erro(404, 'Seção não encontrada.');
+if (!$m) {
+  // Link antigo de um plano que passou a ficar dentro de outra aba (ex.: plano-midia → Anúncios).
+  foreach (modulos_do_projeto($p) as $x) if (!empty($x['plano']) && preg_replace('/\.json$/', '', basename($x['plano'])) === $mid) { header('Location: ' . url_modulo($p, $x)); exit; }
+  pagina_erro(404, 'Seção não encontrada.');
+}
 if ($m['tipo'] === 'posts') { header('Location: ' . url_modulo($p, $m)); exit; }
 $info = projeto_info($p);
 $nome = isset($info['nome']) ? $info['nome'] : $p;
 $pode = pode_aprovar($u, $p);
 $plano = null; $fragmento = '';
-if ($m['tipo'] === 'plano') {
-  $arq = arquivo_projeto($p, basename(isset($m['dados']) ? $m['dados'] : ''));
+$comProposta = $m['tipo'] === 'pagina' && !empty($m['plano']);
+if ($m['tipo'] === 'plano' || $comProposta) {
+  $arq = arquivo_projeto($p, basename($comProposta ? $m['plano'] : (isset($m['dados']) ? $m['dados'] : '')));
   $plano = $arq ? (json_decode(file_get_contents($arq), true) ?: []) : [];
   $frag = arquivo_projeto($p, basename(isset($plano['conteudo']) ? $plano['conteudo'] : ''));
   $fragmento = $frag ? file_get_contents($frag) : '<p>Plano ainda não publicado.</p>';
@@ -128,6 +133,20 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
 @media(max-width:700px){.passos-et{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding-right:18px}.passos-et::-webkit-scrollbar{display:none}.passos-et button{white-space:nowrap}}
 .nav-et{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;max-width:760px}
 .nav-et:empty,.andamento:empty,.passos-et:empty{display:none}
+.item.fechado .acts.principal,.item.fechado .valor,.item.fechado .mudar.outro{display:none}
+.mudar{font:600 15px Poppins,sans-serif;background:none;border:0;color:var(--plum);text-decoration:underline;cursor:pointer;padding:0;margin-top:10px;min-height:44px}
+/* proposta dentro de uma aba de resultados */
+.proposta{margin:0 0 26px;border:0;border-radius:0;padding:0 0 22px;border-bottom:1px solid var(--linha)}
+.proposta .eyebrow{margin:0 0 6px}
+.proposta .item{padding:0;border:0}
+.proposta .item b{font-size:clamp(20px,2.2vw,24px);line-height:1.3}
+.proposta .item .pill{display:none}
+.proposta #statusTopo,.valor[hidden]{display:none!important}
+.proposta .eyebrow.ok{color:var(--ok-tx)}
+.proposta .acts .btn{flex:0 1 240px;min-height:56px;font-size:18px}
+.ver-plano{margin-top:14px}
+.ver-plano summary{cursor:pointer;font-weight:600;color:var(--ameixa);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.ver-plano .plano{margin-top:12px;padding:clamp(18px,3vw,32px);background:#fff;border-radius:var(--raio)}
 </style>
 </head>
 <body>
@@ -136,6 +155,14 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
 <?php if (!$pode && $m['tipo'] === 'plano'): ?><div class="aviso">Seu acesso a este projeto é de leitura: você vê o plano, e a aprovação fica com quem aprova pela sua empresa.</div><?php endif; ?>
 
 <?php if ($m['tipo'] === 'pagina'): ?>
+  <?php if ($comProposta): ?>
+  <section class="aprov proposta" aria-labelledby="aprov-t">
+    <div id="statusTopo" hidden></div><nav id="indice" hidden></nav>
+    <p class="eyebrow" id="aprov-t" tabindex="-1">Proposta para aprovar</p>
+    <div id="itens"></div>
+    <details class="ver-plano"><summary>Ver a proposta completa</summary><div class="plano"><?= $fragmento ?></div></details>
+  </section>
+  <?php endif; ?>
   <iframe class="frame" id="frame" title="<?= h(isset($m['titulo']) ? $m['titulo'] : '') ?>" src="pagina.php?p=<?= h(rawurlencode($p)) ?>&amp;m=<?= h(rawurlencode($m['id'])) ?>"></iframe>
   <script>
   (function(){const f=document.getElementById('frame');
@@ -158,6 +185,8 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
       <div id="itens"></div>
     </section>
   </main>
+<?php endif; ?>
+<?php if ($m['tipo'] === 'plano' || $comProposta): ?>
   <div class="toast" id="toast" role="status"></div>
   <script>
   (function(){
@@ -188,12 +217,13 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
     function itemHTML(it,inline,idx){const o=(REV[it.id]||{}).plano||{};const s=o.s||'pendente';
       const prox=inline&&s==='aprovado'?ITENS.slice(idx+1).concat(ITENS.slice(0,idx)).find(x=>((((REV[x.id]||{}).plano)||{}).s||'pendente')==='pendente'):null;
       const q=inline?(s==='aprovado'?'✓ Aprovado':s==='ajuste'?'Ajuste pedido':'Aprova este item?'):esc(it.titulo);
-      const acoes=!PODE?'':`${semValor(it)?'':`<div class="valor"><label for="v-${esc(it.id)}">Valor aprovado</label><input id="v-${esc(it.id)}" inputmode="decimal" value="${esc(o.valor||it.valor_proposto||'')}"></div>`}
-        ${MV&&s==='ajuste'?`<div class="acts"><button class="btn primary" data-a="feito">Ajuste feito: devolver para aprovação</button></div>`:''}<div class="acts principal"><button class="btn ok" data-a="ok">${semValor(it)?'Aprovar':'Aprovar com este valor'}</button><button class="btn adj" data-a="ask">${s==='ajuste'?'Editar pedido de ajuste':'Pedir ajuste'}</button></div>
+      const outro=!semValor(it)&&o.valor&&it.valor_proposto&&o.valor!==it.valor_proposto;
+      const acoes=!PODE?'':`${semValor(it)?'':`<div class="valor" ${outro?'':'hidden'}><label for="v-${esc(it.id)}">Valor aprovado</label><input id="v-${esc(it.id)}" inputmode="decimal" value="${esc(o.valor||it.valor_proposto||'')}"></div>`}
+        ${MV&&s==='ajuste'?`<div class="acts"><button class="btn primary" data-a="feito">Ajuste feito: devolver para aprovação</button></div>`:''}<div class="acts principal"><button class="btn ok" data-a="ok">${semValor(it)||outro||!it.valor_proposto?(semValor(it)?'Aprovar':'Aprovar com este valor'):'Aprovar '+esc(it.valor_proposto)}</button><button class="btn adj" data-a="ask">${s==='ajuste'?'Editar pedido de ajuste':'Pedir ajuste'}</button></div>${semValor(it)||outro?'':`<button class="mudar outro" data-a="outro">Aprovar outro valor</button>`}
         <div class="ask"><label class="who" for="n-${esc(it.id)}">O que precisa mudar?</label><textarea id="n-${esc(it.id)}" rows="3">${esc(s==='ajuste'?o.note||'':'')}</textarea><div class="acts"><button class="btn primary" data-a="adj">Enviar pedido de ajuste</button><button class="btn" data-a="cancel">Cancelar</button></div></div>`;
-      return `<div class="item ${inline?'decisao '+s+(s==='aprovado'?' fechado':''):''}" data-id="${esc(it.id)}"><div class="d-top"><span class="${inline?'d-q':''}">${inline?q:'<b>'+q+'</b>'}</span>${inline?'':`<span class="pill ${s}">${LBL[s]}</span>`}</div>
+      return `<div class="item ${inline?'decisao ':''}${s}${s==='aprovado'?' fechado':''}" data-id="${esc(it.id)}"><div class="d-top"><span class="${inline?'d-q':''}">${inline?q:'<b>'+q+'</b>'}</span>${inline?'':`<span class="pill ${s}">${LBL[s]}</span>`}</div>
         <div class="who">${who(o)}</div>${s==='ajuste'&&o.note?`<div class="feedback">${esc(o.note)}</div>`:''}${s==='aprovado'&&o.valor?`<div class="valorok">Valor aprovado: <b>${esc(o.valor)}</b></div>`:''}
-        ${acoes}${inline&&s==='aprovado'?`<button class="mudar" data-a="mudar">Mudar resposta</button>`:''}${prox&&prox.ancora?` <a class="prox" href="#${esc(prox.ancora)}">Próximo para aprovar: ${esc(prox.titulo)} ↓</a>`:''}</div>`}
+        ${acoes}${s==='aprovado'&&PODE?`<button class="mudar" data-a="mudar">Mudar resposta</button>`:''}${prox&&prox.ancora?` <a class="prox" href="#${esc(prox.ancora)}">Próximo para aprovar: ${esc(prox.titulo)} ↓</a>`:''}</div>`}
     function indice(){const box=$('#indice');if(!box)return;if(ITENS.length<2||!ITENS.some(it=>it.ancora)){box.innerHTML='';return}
       box.innerHTML='<div class="ih">O que aprovar nesta página</div>'+ITENS.map((it,i)=>{const s=(((REV[it.id]||{}).plano)||{}).s||'pendente';
         return `<a class="${s}" href="#${esc(it.ancora||'aprov-t')}"><span class="nn">${s==='aprovado'?'✓':s==='ajuste'?'!':i+1}</span><span>${esc(it.titulo)}</span><span class="pill ${s}">${LBL[s]}</span></a>`}).join('')}
@@ -212,6 +242,7 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
         if(slot)slot.innerHTML=itemHTML(it,true,i);else fora.push(itemHTML(it,false,i))});
       $('#itens').innerHTML=fora.join('');
       $('.aprov').hidden=!fora.length;etapas();
+      const eb=document.querySelector('.proposta .eyebrow');if(eb){const tudo=ITENS.every(it=>est(it)==='aprovado');eb.textContent=tudo?'✓ Proposta aprovada':'Proposta para aprovar';eb.classList.toggle('ok',tudo)}
     }
     async function load(){try{const r=await fetch(API,{credentials:'same-origin',cache:'no-store'});if(r.status===401){location.href='./';return}const j=await r.json();CSRF=j.csrf;REV=j.rev||{};render()}catch(e){toast('Não foi possível carregar as aprovações.')}}
     async function send(id,status,nota,valor){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({csrf:CSRF,id,campo:'plano',status,nota,valor})});const j=await r.json().catch(()=>({}));
@@ -219,6 +250,7 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
     document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-ir]');if(b){irPara(+b.dataset.ir)}});
     document.addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const box=b.closest('.item');const id=box.dataset.id;const a=b.dataset.a;
       if(a==='mudar'){box.classList.remove('fechado');b.remove();return}
+      if(a==='outro'){const v=box.querySelector('.valor');v.hidden=false;v.querySelector('input').focus();box.querySelector('[data-a=ok]').textContent='Aprovar com este valor';b.remove();return}
       if(a==='ask'){box.querySelector('.ask').classList.add('open');box.querySelector('textarea').focus();return}
       if(a==='cancel'){box.querySelector('.ask').classList.remove('open');return}
       if(a==='ok'){const inp=box.querySelector('.valor input');const v=inp?inp.value.trim():'';if(inp&&!v){toast('Informe o valor aprovado.');inp.focus();return}b.disabled=true;if(await send(id,'aprovado','',v)){if(ETAPAS){const nx=proximoPendente();if(nx>=0){toast('Aprovado. Indo para o próximo item.');setTimeout(()=>irPara(nx),700)}else toast('Tudo respondido. Obrigado!')}else toast('Aprovado. Obrigado!')}b.disabled=false;return}
