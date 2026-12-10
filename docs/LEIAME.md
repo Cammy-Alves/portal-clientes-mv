@@ -56,9 +56,11 @@ No `projeto.json` da UNNIO (pasta `clientes/projetos/unnio/`):
    'pasta_arquivos' => __DIR__ . '/../clientes-antigo/projetos',
    ```
    A partir daí, os clientes que já estão no GitHub (pasta `projetos/` do repositório) saem do GitHub, e os que ainda não migraram continuam saindo da pasta antiga. Artes, vídeos e páginas de leads continuam na pasta antiga e aparecem normalmente.
-3. No GitHub, troque o segredo `FTP_PASTA` para a pasta `clientes`.
-4. Os clientes entram de novo uma vez (o login novo vale só para a pasta nova) e continuam com a mesma senha.
-5. Depois de alguns dias sem problema, apague a lista `usuarios` do `config.php`: as senhas em texto puro deixam de existir.
+3. **Feche o portal antigo, sem apagar nada.** Crie na raiz da `clientes-antigo` um arquivo `.htaccess` só com a linha `Require all denied`. O endereço `/clientes-antigo` deixa de abrir na internet (lá ainda estão as senhas em texto puro), mas o portal novo continua lendo as artes, os vídeos e os leads de lá, porque ele lê direto do disco, não pela internet.
+   **Nunca apague a `clientes-antigo`**: é nela que estão as pastas `media` e as páginas de leads.
+4. No GitHub, troque o segredo `FTP_PASTA` para a pasta `clientes`.
+5. Os clientes entram de novo uma vez (o login novo vale só para a pasta nova) e continuam com a mesma senha.
+6. Depois de alguns dias sem problema, apague a lista `usuarios` do `config.php`: as senhas em texto puro deixam de existir.
 
 ## Clientes no GitHub
 Cada cliente migra quando a pasta dele entra em `projetos/<cliente>/` no repositório (sem `media` e sem páginas de leads). Depois de migrar, posts, planos e páginas desse cliente **só mudam pelo GitHub**: mexer no FTP da pasta antiga não muda mais nada no portal. Já estão no GitHub: **SJL** e **UNNIO** (a página de leads da UNNIO fica só no servidor).
