@@ -95,6 +95,39 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
 .indice a:hover{background:var(--tint)}
 .indice a .nn{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#EEE8F0;font-size:12.5px;font-weight:700;color:var(--plum)}
 .indice a.aprovado .nn{background:var(--ok);color:#fff}.indice a.ajuste .nn{background:var(--aj-tx);color:#fff}
+/* modo etapas: várias seções para aprovar, uma por vez, sem caixa dentro de caixa */
+.plano.etapas{background:none;box-shadow:none;padding:0}
+.etapas .statusTopo,.etapas .indice,.etapas .aprov{display:none}
+.etapas .bloco{border:0;background:none;padding:0;margin:26px 0 0;max-width:820px}
+.etapas .passos li::before{background:var(--rosa)}
+.etapas .bloco[hidden]{display:none}
+.etapas .plano-h2,.etapas .bloco>h2:first-child{font-size:clamp(22px,2.4vw,27px);margin:0 0 14px}
+.etapas .bloco>h2:first-child::before{display:none}
+.etapas .msg{background:#fff;border:1px solid var(--line);max-width:760px}
+.etapas .msg .cab{background:#FBF8FC}
+.etapas .msg .botao{background:var(--rosa)}
+.etapas .passos li{border:0;padding:6px 0}
+.etapas .destaque{background:none;border-radius:0;padding:4px 0 4px 16px;box-shadow:inset 3px 0 0 var(--rosa)}
+.etapas .decisao{background:none;border:0;border-top:3px solid var(--ameixa);border-radius:0;padding:20px 0 0;margin-top:28px;max-width:760px}
+.etapas .decisao.aprovado{border-top-color:var(--ok-tx)}.etapas .decisao.ajuste{border-top-color:var(--aj-tx)}
+.etapas .decisao .d-q{font-size:19px}.etapas .decisao .acts .btn{flex:1 1 200px;min-height:56px;font-size:18px}
+.etapas .decisao .prox{display:none}
+.etapas .decisao .mudar{font-size:15px}
+.andamento{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:18px 0 0}
+.andamento p{margin:0;font-weight:600;font-size:18px}.andamento p span{font-weight:400;color:var(--suave)}
+.andamento .trilho{flex:1 1 200px;height:10px;border-radius:5px;background:var(--claro2);overflow:hidden}
+.andamento .trilho i{display:block;height:100%;background:var(--rosa);border-radius:5px}
+.passos-et{list-style:none;margin:16px 0 0;padding:0 0 18px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--linha)}
+.passos-et button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 8px;border-radius:999px;border:0;background:none;box-shadow:inset 0 0 0 1.5px var(--linha);font:500 15px Poppins,sans-serif;color:var(--ink);cursor:pointer}
+.passos-et button:hover{box-shadow:inset 0 0 0 1.5px var(--ameixa)}
+.passos-et button[aria-current=step]{background:var(--ink);color:#fff;box-shadow:none;font-weight:600}
+.passos-et .nn{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--claro2);color:var(--ameixa);font-weight:700;font-size:14px}
+.passos-et .aprovado .nn{background:var(--ok-tx);color:#fff}.passos-et .ajuste .nn{background:var(--aj-tx);color:#fff}
+.passos-et [aria-current=step] .nn{background:#fff;color:var(--ink)}
+.passos-et li{flex:0 0 auto}
+@media(max-width:700px){.passos-et{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding-right:18px}.passos-et::-webkit-scrollbar{display:none}.passos-et button{white-space:nowrap}}
+.nav-et{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;max-width:760px}
+.nav-et:empty,.andamento:empty,.passos-et:empty{display:none}
 </style>
 </head>
 <body>
@@ -114,8 +147,11 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
 <?php elseif ($m['tipo'] === 'plano'): ?>
   <main class="cardx plano" style="margin-top:0">
     <div id="statusTopo" class="statusTopo" aria-live="polite"></div>
+    <div id="andamento" class="andamento"></div>
+    <ol id="passosEt" class="passos-et" aria-label="Itens para aprovar"></ol>
     <nav id="indice" class="indice" aria-label="Itens para aprovar"></nav>
     <?= $fragmento ?>
+    <nav id="navEt" class="nav-et" aria-label="Navegar entre os itens"></nav>
     <section class="aprov" aria-labelledby="aprov-t">
       <h3 id="aprov-t" tabindex="-1">Aprovação</h3>
       <p class="who" style="margin:0 0 6px"><?= count(isset($plano['aprovacao']) ? $plano['aprovacao'] : []) > 1 ? 'Aprove cada item ou peça ajuste no que precisar mudar.' : 'Aprove ou peça ajuste.' ?> A MV recebe a resposta na hora.</p>
@@ -130,7 +166,11 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
     const ROT=<?= json_encode(!empty($plano['rotulo']) ? $plano['rotulo'] : 'Plano de mídia', JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     const SEMV=<?= !empty($plano['sem_valor']) ? 'true' : 'false' ?>;
     const semValor=it=>SEMV||!!it.sem_valor;
-    let REV={},CSRF='';
+    let REV={},CSRF='',CUR=-1;
+    const SECOES=ITENS.map(it=>it.ancora?document.getElementById(it.ancora):null);
+    const ETAPAS=ITENS.length>1&&SECOES.every(x=>x&&x.classList.contains('bloco'))&&[...document.querySelectorAll('.plano .bloco')].every(b=>SECOES.includes(b));
+    if(ETAPAS){document.querySelector('.plano').classList.add('etapas');const b0=SECOES[0];b0.parentNode.insertBefore(document.getElementById('andamento'),b0);b0.parentNode.insertBefore(document.getElementById('passosEt'),b0)}
+    const est=it=>(((REV[it.id]||{}).plano)||{}).s||'pendente';
     const $=s=>document.querySelector(s);
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const LBL={pendente:'Aguardando aprovação',aprovado:'Aprovado',ajuste:'Ajuste pedido'};
@@ -157,23 +197,34 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
     function indice(){const box=$('#indice');if(!box)return;if(ITENS.length<2||!ITENS.some(it=>it.ancora)){box.innerHTML='';return}
       box.innerHTML='<div class="ih">O que aprovar nesta página</div>'+ITENS.map((it,i)=>{const s=(((REV[it.id]||{}).plano)||{}).s||'pendente';
         return `<a class="${s}" href="#${esc(it.ancora||'aprov-t')}"><span class="nn">${s==='aprovado'?'✓':s==='ajuste'?'!':i+1}</span><span>${esc(it.titulo)}</span><span class="pill ${s}">${LBL[s]}</span></a>`}).join('')}
+    function etapas(){if(!ETAPAS)return;if(CUR<0){const h=decodeURIComponent(location.hash.slice(1));const hi=ITENS.findIndex(it=>it.ancora===h);const pi=ITENS.findIndex(it=>est(it)==='pendente');CUR=hi>=0?hi:(pi>=0?pi:0)}
+      SECOES.forEach((b,i)=>b.hidden=i!==CUR);
+      const n=ITENS.length,resp=ITENS.filter(it=>est(it)!=='pendente').length;
+      $('#andamento').innerHTML=`<p>Item ${CUR+1} de ${n} <span>· ${resp} de ${n} respondidos</span></p><div class="trilho" role="img" aria-label="${resp} de ${n} itens respondidos"><i style="width:${Math.round(resp/n*100)}%"></i></div>`;
+      $('#passosEt').innerHTML=ITENS.map((it,i)=>{const s=est(it);return `<li><button type="button" class="${s}" data-ir="${i}" ${i===CUR?'aria-current="step"':''}><span class="nn">${s==='aprovado'?'✓':s==='ajuste'?'!':i+1}</span>${esc(it.curto||it.titulo)}<span class="sr"> · ${LBL[s]}</span></button></li>`}).join('');
+      const at=document.querySelector('.passos-et [aria-current=step]');if(at)at.scrollIntoView({block:'nearest',inline:'center'});
+      $('#navEt').innerHTML=`<button type="button" class="btn link" data-ir="${CUR-1}" ${CUR<=0?'disabled':''}>← Item anterior</button><button type="button" class="btn link" data-ir="${CUR+1}" ${CUR>=n-1?'disabled':''}>Próximo item →</button>`}
+    function irPara(i){if(!ETAPAS||i<0||i>=ITENS.length)return;CUR=i;try{history.replaceState(null,'','#'+ITENS[i].ancora)}catch(e){}etapas();$('#andamento').scrollIntoView({behavior:'smooth',block:'start'})}
+    function proximoPendente(){for(let j=1;j<=ITENS.length;j++){const i=(CUR+j)%ITENS.length;if(est(ITENS[i])==='pendente')return i}return -1}
     function render(){topo();indice();
       const fora=[];
       ITENS.forEach((it,i)=>{const slot=document.querySelector(`.aprova-aqui[data-item="${CSS.escape(it.id)}"]`);
         if(slot)slot.innerHTML=itemHTML(it,true,i);else fora.push(itemHTML(it,false,i))});
       $('#itens').innerHTML=fora.join('');
-      $('.aprov').hidden=!fora.length;
+      $('.aprov').hidden=!fora.length;etapas();
     }
     async function load(){try{const r=await fetch(API,{credentials:'same-origin',cache:'no-store'});if(r.status===401){location.href='./';return}const j=await r.json();CSRF=j.csrf;REV=j.rev||{};render()}catch(e){toast('Não foi possível carregar as aprovações.')}}
     async function send(id,status,nota,valor){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({csrf:CSRF,id,campo:'plano',status,nota,valor})});const j=await r.json().catch(()=>({}));
       if(r.status===401){location.href='./';return false}if(!r.ok){toast(j.erro||'Não foi possível salvar.');return false}REV=j.rev||REV;render();return true}catch(e){toast('Sem conexão. A ação não foi salva.');return false}}
+    document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-ir]');if(b){irPara(+b.dataset.ir)}});
     document.addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const box=b.closest('.item');const id=box.dataset.id;const a=b.dataset.a;
       if(a==='mudar'){box.classList.remove('fechado');b.remove();return}
       if(a==='ask'){box.querySelector('.ask').classList.add('open');box.querySelector('textarea').focus();return}
       if(a==='cancel'){box.querySelector('.ask').classList.remove('open');return}
-      if(a==='ok'){const inp=box.querySelector('.valor input');const v=inp?inp.value.trim():'';if(inp&&!v){toast('Informe o valor aprovado.');inp.focus();return}b.disabled=true;if(await send(id,'aprovado','',v))toast('Aprovado. Obrigado!');b.disabled=false;return}
+      if(a==='ok'){const inp=box.querySelector('.valor input');const v=inp?inp.value.trim():'';if(inp&&!v){toast('Informe o valor aprovado.');inp.focus();return}b.disabled=true;if(await send(id,'aprovado','',v)){if(ETAPAS){const nx=proximoPendente();if(nx>=0){toast('Aprovado. Indo para o próximo item.');setTimeout(()=>irPara(nx),700)}else toast('Tudo respondido. Obrigado!')}else toast('Aprovado. Obrigado!')}b.disabled=false;return}
       if(a==='feito'){b.disabled=true;if(await send(id,'pendente','Ajuste feito pela MV'))toast('Devolvido para o cliente aprovar.');b.disabled=false;return}
       if(a==='adj'){const n=box.querySelector('textarea').value.trim();if(!n){toast('Escreva o que precisa mudar.');return}b.disabled=true;if(await send(id,'ajuste',n))toast('Pedido de ajuste enviado.');b.disabled=false}});
+    addEventListener('hashchange',()=>{const i=ITENS.findIndex(it=>it.ancora===decodeURIComponent(location.hash.slice(1)));if(ETAPAS&&i>=0&&i!==CUR){CUR=i;etapas()}});
     load();setInterval(()=>{if(!document.hidden&&!document.querySelector('.ask.open'))load()},30000);
   })();
   </script>

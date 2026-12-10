@@ -36,6 +36,7 @@ Portal em PHP (7.4+) da Agência MV Marketing, em `mvmarketing.com.br/clientes`.
 
 ## Abas de um projeto (`projeto.json` → `modulos`)
 Tipos: `inicio`, `posts`, `plano` (com `dados`: o .json do plano), `pagina` (com `arquivo`: o .html em `paginas/`). Opções: `"restrito": true`; `"fuso": "America/Manaus"` no nível do projeto; `"whatsapp"` para o botão "Falar com a MV".
+Plano com várias seções para aprovar (cada item com `ancora` apontando para uma `<section class="bloco">`, e todo `.bloco` ligado a um item): a página mostra **um item por vez**, com etapas no topo. Dê a cada item um `"curto"` (2 a 4 palavras) para o nome da etapa. Plano de um item só continua como documento corrido.
 Página de resultado: para os números aparecerem no Início, inclua `<script type="application/json" id="mv-resumo">{"titulo":"…","data":"…","destaque":0,"numeros":[{"valor":"…","rotulo":"…"}]}</script>`.
 
 ## Visual (identidade MV, público 50+)

@@ -3,10 +3,10 @@
   "rotulo": "Estratégia de inbound",
   "sem_valor": true,
   "aprovacao": [
-    {"id": "inb-reativ-estrategia", "titulo": "Reativação de leads qualificados: estratégia e base de contatos", "ancora": "estrategia"},
-    {"id": "inb-reativ-email1-rep", "titulo": "E-mail 1: apresentação do representante", "ancora": "email1-rep"},
-    {"id": "inb-reativ-email1-int", "titulo": "E-mail 1: versão vendas interna", "ancora": "email1-int"},
-    {"id": "inb-reativ-reforco-rep", "titulo": "Reforço do representante (WhatsApp e e-mail)", "ancora": "reforco-rep"},
-    {"id": "inb-reativ-reforco-int", "titulo": "Reforço do time interno (WhatsApp e e-mail)", "ancora": "reforco-int"}
+    {"id": "inb-reativ-estrategia", "titulo": "Reativação de leads qualificados: estratégia e base de contatos", "ancora": "estrategia", "curto": "A estratégia"},
+    {"id": "inb-reativ-email1-rep", "titulo": "E-mail 1: apresentação do representante", "ancora": "email1-rep", "curto": "E-mail 1 · representante"},
+    {"id": "inb-reativ-email1-int", "titulo": "E-mail 1: versão vendas interna", "ancora": "email1-int", "curto": "E-mail 1 · vendas interna"},
+    {"id": "inb-reativ-reforco-rep", "titulo": "Reforço do representante (WhatsApp e e-mail)", "ancora": "reforco-rep", "curto": "Reforço · representante"},
+    {"id": "inb-reativ-reforco-int", "titulo": "Reforço do time interno (WhatsApp e e-mail)", "ancora": "reforco-int", "curto": "Reforço · time interno"}
   ]
 }
