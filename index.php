@@ -213,7 +213,8 @@ $mostrar = isset($_GET['fila']) ? $fila : array_slice($fila, 0, 8);
       <?php if ($k['prox']): $pp = $k['prox']; $t = strtotime($pp['date'] . ' 12:00'); ?>
       <p class="prox">Próximo post: <b><?= h(DIAS_CURTOS[(int)date('w', $t)] . ', ' . date('d/m', $t)) ?></b> · “<?= h($pp['title']) ?>” · <?= h(mb_strtolower(rotulo_status($pp['_k'], true))) ?></p>
       <?php endif; ?>
-      <div class="acoes"><a href="<?= h($k['url']) ?>">Abrir o projeto →</a><a href="<?= h($k['urlP'] . '&v=agenda') ?>">Calendário</a></div>
+      <div class="acoes"><a href="<?= h($k['url']) ?>">Abrir o projeto →</a><a href="<?= h($k['urlP'] . '&v=agenda') ?>">Calendário</a><a href="aviso.php?p=<?= h(rawurlencode($k['slug'])) ?>">Avisar o cliente</a></div>
+      <?php $ua = ultimo_aviso($k['slug']); ?><p class="suave pequeno" style="margin:8px 0 0"><?= $ua ? 'Último aviso ao cliente: ' . h(data_local($ua['enviado_em'], fuso_projeto($k['slug']), 'd/m')) : 'Nenhum aviso enviado ao cliente ainda.' ?></p>
     </article>
     <?php endforeach; ?>
   </aside>

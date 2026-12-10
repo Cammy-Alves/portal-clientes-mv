@@ -116,6 +116,9 @@ function db() {
     id $id, usuario_id BIGINT NOT NULL, token_hash CHAR(64) NOT NULL, tipo VARCHAR(20) NOT NULL,
     expira INTEGER NOT NULL, usado TINYINT NOT NULL DEFAULT 0, criado_em VARCHAR(30) NOT NULL
   )$fim");
+  $pdo->exec("CREATE TABLE IF NOT EXISTS portal_avisos (
+    id $id, projeto VARCHAR(60) NOT NULL, enviado_em VARCHAR(30) NOT NULL, por VARCHAR(120) NOT NULL, para TEXT NOT NULL, resumo TEXT NOT NULL
+  )$fim");
   $pdo->exec("CREATE TABLE IF NOT EXISTS portal_arquivados (
     revisao_id BIGINT NOT NULL PRIMARY KEY, usuario VARCHAR(60) NOT NULL, criado_em VARCHAR(30) NOT NULL
   )$fim");
@@ -661,6 +664,81 @@ function url_embed($url) {
   if (!preg_match('#^https://(lookerstudio|datastudio)\.google\.com:?/(?:u/\d+/)?(?:embed/)?reporting/([A-Za-z0-9_-]+)(/page/[A-Za-z0-9_-]+)?#', $url, $x)) return '';
   return 'https://lookerstudio.google.com/embed/reporting/' . $x[2] . (isset($x[3]) ? $x[3] : '');
 }
+/** WhatsApp da MV (config "whatsapp_mv"): [texto para ler, link wa.me] ou null. */
+function whatsapp_mv() {
+  $c = cfg(); $n = preg_replace('/\D/', '', isset($c['whatsapp_mv']) ? (string)$c['whatsapp_mv'] : '');
+  if (strlen($n) < 10) return null;
+  $loc = strpos($n, '55') === 0 && strlen($n) >= 12 ? substr($n, 2) : $n;
+  $txt = strlen($loc) === 11 ? '(' . substr($loc, 0, 2) . ') ' . substr($loc, 2, 5) . '-' . substr($loc, 7) : (strlen($loc) === 10 ? '(' . substr($loc, 0, 2) . ') ' . substr($loc, 2, 4) . '-' . substr($loc, 6) : $loc);
+  return [$txt, 'https://wa.me/' . (strpos($n, '55') === 0 ? $n : '55' . $n)];
+}
+function rodape_email() {
+  $w = whatsapp_mv();
+  return 'Qualquer dúvida, é só responder este e-mail' . ($w ? ' ou nos chamar no WhatsApp: ' . $w[0] . ' (' . $w[1] . ')' : '') . ".\n\nEquipe MV Marketing";
+}
+
+/** E-mail de boas-vindas. $link: link para criar a senha (convite); sem link, a pessoa já tem senha. */
+function email_boas_vindas($usuario, $link = '') {
+  $nome = primeiro_nome($usuario);
+  $slugs = array_keys(isset($usuario['acessos']) ? $usuario['acessos'] : acessos_do_usuario((int)$usuario['id']));
+  $marcas = array_map('nome_projeto', $slugs);
+  $marca = $marcas ? (count($marcas) > 1 ? implode(', ', array_slice($marcas, 0, -1)) . ' e ' . end($marcas) : $marcas[0]) : 'a sua marca';
+  $itens = []; $ver = montar_usuario(usuario_por_id((int)$usuario['id']));
+  $aprova = false; foreach ($slugs as $s) if (pode_aprovar($ver, $s)) $aprova = true;
+  foreach ($slugs as $s) foreach (modulos_do_projeto($s, $ver) as $m) {
+    if ($m['tipo'] === 'posts') $itens['posts'] = $aprova ? 'Os posts para aprovar, um por vez, e o calendário de publicações' : 'Os posts do mês e o calendário de publicações';
+    elseif ($m['tipo'] === 'plano' || !empty($m['plano'])) $itens['plano'] = $aprova ? 'Estratégias e propostas para aprovar' : 'As estratégias e propostas da MV';
+    elseif ($m['tipo'] === 'pagina') $itens['res'] = 'Os resultados do trabalho, sempre atualizados';
+  }
+  $corpo = "Olá, $nome.\n\nA partir de agora, tudo o que a MV faz pela $marca fica num lugar só: a Central MV.\n\n";
+  if ($itens) $corpo .= "O que você encontra lá\n• " . implode("\n• ", array_values($itens)) . "\n\n";
+  $corpo .= "Como entrar\n";
+  if ($link) $corpo .= "1. Crie sua senha por este link (vale por 7 dias): $link\n2. Depois, entre sempre por " . url_portal() . "\n3. Seu usuário é: {$usuario['login']}\n";
+  else $corpo .= "1. Entre por " . url_portal() . "\n2. Seu usuário é: {$usuario['login']}\n3. A senha continua a mesma. Se não lembrar, peça um link para criar uma nova.\n";
+  $corpo .= "\nDica: salve o endereço nos favoritos.\n\nQuando tivermos algo novo para você, avisamos por aqui. " . rodape_email();
+  return ['Seu acesso à Central MV', $corpo];
+}
+
+/** Clientes ativos com acesso ao projeto (para os avisos por e-mail). */
+function clientes_do_projeto($slug) {
+  $st = db()->prepare("SELECT u.id, u.nome, u.login, u.email, a.nivel FROM portal_usuarios u JOIN portal_acessos a ON a.usuario_id = u.id WHERE a.projeto = ? AND u.ativo = 1 AND u.papel = 'cliente' ORDER BY u.nome");
+  $st->execute([$slug]);
+  return $st->fetchAll(PDO::FETCH_ASSOC);
+}
+function ultimo_aviso($slug) {
+  $st = db()->prepare('SELECT * FROM portal_avisos WHERE projeto = ? ORDER BY id DESC LIMIT 1');
+  $st->execute([$slug]); $r = $st->fetch(PDO::FETCH_ASSOC); return $r ?: null;
+}
+/** O que há de novo para o cliente: itens para aprovar agora e páginas atualizadas depois do último aviso. */
+function novidades_do_projeto($slug) {
+  $rev = estado_revisoes($slug); $ult = ultimo_aviso($slug);
+  $desde = $ult ? strtotime($ult['enviado_em']) : 0;
+  $n = []; $esp = 0; $novos = 0;
+  $dj = arquivo_projeto($slug, 'data.json'); $dmt = $dj ? filemtime($dj) : 0;
+  foreach (posts_do_projeto($slug) as $r) {
+    if (status_post($r, $rev, false) !== 'aguardando') continue;
+    $esp++;
+    $at = 0; foreach (['arte', 'legenda', 'interno'] as $k) if (!empty($rev[$r['id']][$k]['at'])) $at = max($at, strtotime($rev[$r['id']][$k]['at']));
+    if (!$desde || $at > $desde || (!$at && $dmt > $desde)) $novos++;
+  }
+  if ($esp) $n[] = ['id' => 'posts', 'texto' => ($esp === 1 ? '1 post esperando a sua aprovação' : "$esp posts esperando a sua aprovação") . ($desde && $novos && $novos < $esp ? " ($novos " . ($novos === 1 ? 'novo' : 'novos') . ')' : ''), 'novo' => !$desde || $novos > 0];
+  $porMod = [];
+  foreach (itens_plano($slug) as $it) { $s = isset($rev[$it['id']]['plano']['s']) ? $rev[$it['id']]['plano']['s'] : 'pendente'; if ($s === 'pendente') $porMod[$it['modulo']][] = $it; }
+  foreach ($porMod as $mid => $its) {
+    $rot = $its[0]['rotulo'];
+    $n[] = ['id' => 'plano-' . $mid, 'texto' => count($its) > 1 ? "$rot: " . count($its) . ' partes para aprovar' : "$rot para aprovar: {$its[0]['titulo']}", 'novo' => !$desde || max(array_column($its, '_arquivo_mtime')) > $desde];
+  }
+  foreach (modulos_do_projeto($slug) as $m) {
+    if ($m['tipo'] !== 'pagina' || !empty($m['restrito'])) continue;
+    $arq = arquivo_pagina($slug, $m); if (!$arq) continue;
+    $mt = filemtime($arq);
+    if ($desde && $mt <= $desde) continue;
+    $rs = resumo_do_modulo($slug, $m);
+    $quando = !empty($rs['data']) ? ' (' . mb_strtolower(mb_substr($rs['data'], 0, 1)) . mb_substr($rs['data'], 1) . ')' : '';
+    $n[] = ['id' => 'pag-' . $m['id'], 'texto' => (isset($m['titulo']) ? $m['titulo'] : $m['id']) . ': resultados novos' . $quando, 'novo' => (bool)$desde];
+  }
+  return $n;
+}
 function logo_url($slug, $info = null) {
   if ($info === null) $info = projeto_info($slug);
   $f = isset($info['logo']) ? basename((string)$info['logo']) : '';
@@ -682,7 +760,7 @@ function topo_html($u, $p, $info, $atual, $badges = [], $hero = '', $classe = ''
     $b = $n ? ' <span class="badge"><span class="sr">, </span>' . $n . '<span class="sr"> ' . ($n > 1 ? 'esperando' : 'esperando') . '</span></span>' : '';
     $h .= '<a href="' . h(url_modulo($p, $m)) . '"' . ($m['id'] === $atual ? ' aria-current="page"' : '') . '>' . h(isset($m['titulo']) ? $m['titulo'] : $m['id']) . $b . '</a>';
   }
-  if (eh_mv($u)) $h .= '<a href="arquivos.php?p=' . h(rawurlencode($p)) . '" class="so-mv"' . ($atual === 'arquivos' ? ' aria-current="page"' : '') . '>Arquivos</a><a href="feedbacks.php?p=' . h(rawurlencode($p)) . '" class="so-mv">Feedbacks</a>';
+  if (eh_mv($u)) $h .= '<a href="arquivos.php?p=' . h(rawurlencode($p)) . '" class="so-mv"' . ($atual === 'arquivos' ? ' aria-current="page"' : '') . '>Arquivos</a><a href="feedbacks.php?p=' . h(rawurlencode($p)) . '" class="so-mv">Feedbacks</a><a href="aviso.php?p=' . h(rawurlencode($p)) . '" class="so-mv"' . ($atual === 'aviso' ? ' aria-current="page"' : '') . '>Avisar o cliente</a>';
   $h .= '</div>' . menu_usuario_html($u) . '</nav>' . ($hero ? '<div class="hero">' . $hero . '</div>' : '') . '</header>';
   return $h;
 }

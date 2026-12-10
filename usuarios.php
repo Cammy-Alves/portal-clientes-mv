@@ -60,7 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $tok = criar_token($id, 'convite', 7);
       $link = url_portal() . 'definir-senha.php?t=' . $tok;
       $env = '';
-      if ($email && !empty($_POST['enviar']) && enviar_email($email, 'Seu acesso à Central MV', "Olá, $nome.\n\nA MV Marketing criou o seu acesso à Central MV, onde você acompanha tudo o que fazemos pela sua marca: aprovações, calendário de posts e resultados.\n\nSeu usuário: $login\nCrie sua senha por este link (vale por 7 dias):\n$link\n\nQualquer dúvida, é só responder a este e-mail.")) $env = ' O link também foi enviado para ' . $email . '.';
+      $bv = email_boas_vindas(usuario_por_id($id), $link);
+      if ($email && !empty($_POST['enviar']) && enviar_email($email, $bv[0], $bv[1])) $env = ' O link também foi enviado para ' . $email . '.';
       flash('ok', "Usuário criado. Mande o link abaixo para $nome criar a senha. Ele vale por 7 dias e funciona uma vez só.$env", $link);
     } else flash('ok', 'Alterações salvas.');
     voltar("?editar=$id");
@@ -72,8 +73,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tok = criar_token($id, $alvo['senha_hash'] ? 'senha' : 'convite', 7);
     $link = url_portal() . 'definir-senha.php?t=' . $tok;
     $env = '';
-    if ($alvo['email'] && !empty($_POST['enviar']) && enviar_email($alvo['email'], 'Crie sua senha da Central MV', "Olá, {$alvo['nome']}.\n\nUse este link para criar uma senha nova para a Central MV (vale por 7 dias):\n$link\n\nSeu usuário: {$alvo['login']}\n\nSe você não pediu, ignore este e-mail: a senha atual continua valendo.")) $env = ' O link também foi enviado para ' . $alvo['email'] . '.';
+    $em = $alvo['senha_hash'] ? ['Crie sua senha da Central MV', 'Olá, ' . primeiro_nome($alvo) . ".\n\nUse este link para criar uma senha nova para a Central MV (vale por 7 dias):\n$link\n\nSeu usuário: {$alvo['login']}\n\nSe você não pediu, ignore este e-mail: a senha atual continua valendo.\n\n" . rodape_email()] : email_boas_vindas($alvo, $link);
+    if ($alvo['email'] && !empty($_POST['enviar']) && enviar_email($alvo['email'], $em[0], $em[1])) $env = ' O link também foi enviado para ' . $alvo['email'] . '.';
     flash('ok', 'Link gerado. Ele vale por 7 dias e funciona uma vez só. A senha atual continua valendo até a pessoa criar a nova.' . $env, $link);
+    voltar("?editar=$id");
+  }
+  if ($acao === 'boasvindas') {
+    if (!filter_var(trim((string)$alvo['email']), FILTER_VALIDATE_EMAIL)) { flash('erro', 'Cadastre o e-mail da pessoa antes de enviar as boas-vindas.'); voltar("?editar=$id"); }
+    $bv = email_boas_vindas($alvo);
+    $ok = enviar_email(trim($alvo['email']), $bv[0], $bv[1]);
+    flash($ok ? 'ok' : 'erro', $ok ? 'E-mail de boas-vindas enviado para ' . trim($alvo['email']) . '.' : 'O e-mail não saiu. Confira o SMTP no config.php.');
     voltar("?editar=$id");
   }
   if ($acao === 'desativar') {
@@ -199,6 +208,11 @@ $hero = '<p class="sobre">Só administradores</p><h1>Usuários</h1><p class="lea
       <p style="margin:0 0 8px"><b><?= $ed['senha_hash'] ? 'Esqueceu a senha?' : 'Ainda sem senha' ?></b> <span class="suave pequeno">Gere um link para a pessoa criar a senha ela mesma. A MV nunca vê a senha.</span></p>
       <?php if ($ed['email'] && smtp_configurado()): ?><label class="check"><input type="checkbox" name="enviar" value="1" checked> Enviar também para <?= h($ed['email']) ?></label><?php endif; ?>
       <button class="btn peq"><?= $ed['senha_hash'] ? 'Gerar link de nova senha' : 'Gerar link de convite' ?></button></form>
+    <?php if ($ed['senha_hash'] && $ed['papel'] === 'cliente' && $ed['email'] && smtp_configurado()): ?>
+    <form method="post" style="margin-top:16px"><?= csrf_campo() ?><input type="hidden" name="acao" value="boasvindas"><input type="hidden" name="id" value="<?= (int)$ed['id'] ?>">
+      <p style="margin:0 0 8px"><b>Apresentar a Central MV</b> <span class="suave pequeno">Manda para <?= h($ed['email']) ?> o e-mail de boas-vindas: o que tem na Central MV, o endereço e o usuário. A senha continua a mesma.</span></p>
+      <button class="btn peq">Enviar e-mail de boas-vindas</button></form>
+    <?php endif; ?>
     <?php if ((int)$ed['id'] !== $u['id']): ?>
     <form method="post" style="margin-top:16px"><?= csrf_campo() ?><input type="hidden" name="id" value="<?= (int)$ed['id'] ?>">
       <?php if ((int)$ed['ativo']): ?><input type="hidden" name="acao" value="desativar"><button type="button" class="btn link" data-conf>Desativar este usuário</button><button class="btn peq" hidden>Confirmar: desativar <?= h(primeiro_nome($ed)) ?></button>

@@ -25,6 +25,7 @@ Central MV: portal em PHP (7.4+) da Agência MV Marketing, em `mvmarketing.com.b
 | `modulo.php` | Abas `plano` (aprovação de plano/estratégia) e `pagina` (dashboards em iframe) |
 | `api.php` | Grava as ações. Confere o papel no servidor, nunca só na tela |
 | `usuarios.php` | Só administrador: usuários, papéis, acessos e links de senha |
+| `aviso.php` | Só MV: "Avisar o cliente": e-mail com o que há de novo (posts e propostas para aprovar, resultados novos), com prévia e histórico. Nunca automático |
 | `feedbacks.php` | Só MV: tudo o que os clientes responderam. Registro errado é **arquivado**, nunca apagado |
 | `midia.php`, `pagina.php` | Entregam mídia e páginas só para quem está logado e tem acesso |
 | `assets/portal.css` | O visual inteiro. Não crie CSS solto nas páginas se o padrão já existe aqui |
@@ -48,6 +49,10 @@ Página de resultado: para os números aparecerem no Início, inclua `<script ty
 - Nada com cara de modelo pronto: sem gradiente em todo canto, sem cartões todos iguais, sem emoji decorativo.
 - O nome da ferramenta é **Central MV** (constante `NOME_PORTAL` em `inc/app.php`), com a linha "Tudo o que a MV faz pela sua marca, num lugar só." Não chame de "portal" na tela do cliente.
 - Escreva para quem usa: "Esperando você", não "Pendente"; nada de jargão (lead, CTA) na tela do cliente.
+
+## E-mails
+- Boas-vindas (`email_boas_vindas` em `inc/app.php`): nome, o que tem na Central MV, endereço e usuário. **Nunca mande a senha por e-mail**: só o link para a pessoa criar a dela.
+- Rodapé de todo e-mail ao cliente: `rodape_email()` (responder o e-mail ou WhatsApp da MV, do config `whatsapp_mv`).
 
 ## Antes de enviar
 1. `php -l` em todo arquivo PHP alterado (o Actions também roda e trava o deploy se houver erro).
