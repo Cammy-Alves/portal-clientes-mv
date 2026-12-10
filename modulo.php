@@ -35,8 +35,8 @@ if ($m['tipo'] === 'plano') {
 .frame{display:block;width:100%;border:0;min-height:80vh;background:#fff;border-radius:var(--raio);box-shadow:var(--sombra)}
 /* plano */
 .plano{margin-top:20px;padding:clamp(18px,3vw,36px)}
-.plano h1{margin:0 0 6px;font:900 clamp(26px,3.6vw,38px)/1.1 Poppins,sans-serif}.plano h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.plano h2{font:700 20px/1.25 Poppins,sans-serif;margin:30px 0 10px;display:flex;align-items:center;gap:10px}.plano h2::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(0deg,#E90649,#FC6D5A)}
+.plano h1{margin:0 0 6px;font:900 clamp(26px,3.6vw,38px)/1.1 Poppins,sans-serif}.plano h1 span{color:var(--rosa)}
+.plano h2{font:700 20px/1.25 Poppins,sans-serif;margin:30px 0 10px;display:flex;align-items:center;gap:10px}.plano h2::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--rosa)}
 .plano .meta{color:var(--soft);font-size:14px}
 .plano a{color:var(--pink);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:12px}
@@ -51,7 +51,7 @@ if ($m['tipo'] === 'plano') {
 .aprov{margin-top:28px;border:2px solid var(--line);border-radius:20px;padding:20px}
 .aprov h3{margin:0 0 4px;font-size:17px}.aprov .item{padding:14px 0;border-top:1px solid var(--line)}.aprov .item:first-of-type{border-top:0}
 .pill{font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;white-space:nowrap;background:var(--esp-bg);color:var(--esp-tx)}.pill.aprovado{background:var(--ok-bg);color:var(--ok-tx)}.pill.ajuste{background:var(--aj-bg);color:var(--aj-tx)}
-.who{font-size:12px;color:var(--soft)}
+.who{font-size:14px;color:var(--soft)}
 .feedback{border-left:3px solid var(--aj-tx);padding:8px 12px;font-size:14px;background:#fff;border-radius:8px;white-space:pre-wrap;margin-top:8px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts .btn{flex:0 1 200px}
 .btn.primary{background:var(--rosa);color:#fff;box-shadow:none}
@@ -84,7 +84,7 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
 .decisao .d-q{font-weight:700;font-size:16px}
 .decisao .acts{margin-top:12px}
 .decisao .mudar{font:600 13px Poppins,sans-serif;background:none;border:0;color:var(--plum);text-decoration:underline;cursor:pointer;padding:0;margin-top:8px}
-.decisao.fechado .acts.principal{display:none}
+.decisao.fechado .acts.principal,.decisao.fechado .valor{display:none}
 .decisao .prox{display:inline-block;margin:8px 0 0 18px;font-size:13.5px}
 .indice:empty{display:none}
 .item:has(.ask.open) .acts.principal{display:none}
