@@ -120,4 +120,20 @@ if (!eh_mv($u) && ($status === 'ajuste' || $campo === 'texto' || ($campo === 'pl
   avisar_por_email("[$nomeP] " . $u['nome'] . " $oque", $corpo);
 }
 
+// Revisão interna: avisa por e-mail o resto da equipe da MV (quem fez a ação não recebe).
+if ($campo === 'interno' && eh_mv($u) && ($status === 'revisao' || $status === 'ajuste') && smtp_configurado()) {
+  $titulo = $id;
+  foreach (posts_do_projeto($p) as $r) if ($r['id'] === $id) $titulo = $r['title'] . ' (' . date('d/m', strtotime($r['date'])) . ')';
+  $nomeP = nome_projeto($p);
+  $link = link_do_post($p, $id);
+  if ($status === 'revisao') {
+    $assunto = "[$nomeP] Post para revisão interna: $titulo";
+    $corpo = $u['nome'] . " mandou um post para a revisão interna.\n\nProjeto: $nomeP\nPost: $titulo\n" . ($nota !== '' ? "Observação: $nota\n" : '') . "\nRevise e libere para o cliente, ou peça ajuste:\n$link";
+  } else {
+    $assunto = "[$nomeP] Ajuste interno pedido: $titulo";
+    $corpo = $u['nome'] . " pediu um ajuste interno.\n\nProjeto: $nomeP\nPost: $titulo\n\nO que mudar:\n$nota\n\nAbrir o post:\n$link";
+  }
+  foreach (emails_da_mv($u['id']) as $para) enviar_email($para, $assunto, $corpo);
+}
+
 json_saida(['ok' => true, 'rev' => (object)estado_revisoes($p)]);

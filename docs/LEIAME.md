@@ -67,7 +67,8 @@ No `projeto.json` da UNNIO (pasta `clientes/projetos/unnio/`):
 1. Ao subir um post novo, coloque `"interno": true` nele no `data.json`. Ele aparece no **Hoje** da MV como "Revisão interna" e, para o cliente, fica "Em produção".
 2. Quem é Equipe ou Admin (ex.: Bete) abre o post e escolhe **Aprovar e liberar para o cliente** ou **Pedir ajuste interno** (com o que mudar).
 3. Ajuste pedido aparece no Hoje e em Feedbacks. Depois de corrigir a arte (se o arquivo mudou, troque o `id`, ex.: `r05` → `r05b`, e mantenha `"interno": true`), escolha **Ajuste feito: liberar para o cliente** ou **Ajuste feito: nova revisão interna**.
-4. Um post que já está com o cliente pode voltar para a MV pelo botão "Tirar do cliente e mandar para revisão interna".
+4. Avisos por e-mail: quando alguém da MV manda um post para a revisão interna ou pede ajuste interno, as outras pessoas da equipe (Admin e Equipe) recebem um e-mail com o link do post. Quem fez a ação não recebe. Para receber, a pessoa precisa ter e-mail cadastrado em Usuários, e o SMTP precisa estar configurado no `config.php`. Liberar para o cliente não gera e-mail.
+5. Um post que já está com o cliente pode voltar para a MV pelo botão "Tirar do cliente e mandar para revisão interna".
 
 ## Mudar datas em massa
 

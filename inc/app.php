@@ -455,6 +455,18 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function js($v) { return json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); }
 
 /* ---------- E-mail (opcional; só funciona com SMTP no config.php) ---------- */
+/** E-mails da equipe da MV (admin e equipe ativos), menos quem fez a ação. */
+function emails_da_mv($excetoId = 0) {
+  $st = db()->prepare("SELECT email FROM portal_usuarios WHERE papel IN ('admin','equipe') AND ativo = 1 AND email IS NOT NULL AND email <> '' AND id <> ?");
+  $st->execute([(int)$excetoId]);
+  return array_values(array_unique(array_filter(array_map('trim', $st->fetchAll(PDO::FETCH_COLUMN)))));
+}
+/** Endereço completo de um post no portal, para colocar no e-mail. */
+function link_do_post($p, $id) {
+  $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'mvmarketing.com.br';
+  $dir = rtrim(str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/clientes/api.php')), '/');
+  return 'https://' . $host . $dir . '/painel.php?p=' . rawurlencode($p) . '#' . rawurlencode($id);
+}
 function smtp_configurado() { $c = cfg(); return !empty($c['smtp_host']); }
 
 function avisar_por_email($assunto, $corpo) {

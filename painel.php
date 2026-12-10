@@ -275,8 +275,6 @@ function mvHTML(r,k){if(!MV)return'';const pub=part(r.id,'publicacao');const s=p
    ${ajustes.length?`<div class="lin"><button class="btn prim peq" data-a="feito">Ajuste feito: devolver para aprovação</button><span class="dica">Suba a peça ou a legenda nova antes, se mudou.</span></div>`:''}
    <div class="lin"><span>Publicação</span><span class="seg" role="group" aria-label="Publicação">${[['nao','Não programado'],['programado','Programado'],['publicado','Publicado']].map(([v,tt])=>`<button data-pub="${v}" aria-pressed="${s===v}">${tt}</button>`).join('')}</span></div>
    <div class="lin"><span>Data</span><input type="date" id="pdata" value="${esc(r.date)}"><button class="btn peq" data-a="salvardata">Mudar data</button>${r.date_original?`<button class="btn link" data-a="dataoriginal">Voltar para ${fmtD(r.date_original).d}/${fmtD(r.date_original).m+1}</button>`:''}</div>
-   <div class="lin"><span>Link</span><input type="url" id="publink" placeholder="Link do post publicado (opcional)" value="${esc(pub.valor||'')}"><button class="btn peq" data-a="salvarlink">Salvar link</button></div>
-   <div class="lin"><span>Legenda</span><button class="btn peq" data-a="editar">Editar legenda</button><span class="dica">A legenda nova volta para o cliente aprovar.</span></div>
    <p class="dica" style="margin:12px 0 0">${esc(r.fmt)}${r.tema?' · Tema: '+esc(r.tema):''}${r.quem?' · '+esc(r.quem):''}${r.uso?' · '+esc(r.uso):''} · Legenda: ${t.length} / 2.200 caracteres${aviso}</p></div>`}
 function renderProgresso(){const el=$('#progresso');if(!el||!DATA.length)return;
   const vis=DATA.filter(r=>!['producao','interno','interno_ajuste'].includes(status(r))),resp=vis.filter(r=>status(r)!=='aguardando').length;
@@ -293,7 +291,7 @@ function renderDetalhe(){
   el.innerHTML=`<div class="post"><div class="peca">${pecaHTML(r)}</div>
    <div class="dir">
     <div><p class="etq"><span class="st ${k}">${LBL[k]}</span></p><h2>${esc(r.title)}</h2><div class="meta">${DIAS[r.wd]||esc(r.wd)}, ${f.d} de ${MES[f.m]} de ${f.y} · ${esc(r.fmt)}</div></div>
-    <div class="leg"><h3>Legenda ${podeEditar&&!MV?'<button class="btn link" id="btnEditar" data-a="editar">Editar legenda</button>':''}</h3>
+    <div class="leg"><h3>Legenda ${podeEditar?'<button class="btn link" id="btnEditar" data-a="editar">Editar legenda</button>':''}</h3>
      <div id="capVer"><div class="texto${longa?' curta':''}" id="capTxt">${text?esc(text):'<span class="suave">Legenda em produção pela MV.</span>'}</div>${longa?'<button class="btn link" type="button" data-a="lerleg" aria-expanded="false" aria-controls="capTxt">Ler a legenda inteira</button>':''}</div>
      <div id="capEd" hidden><textarea class="leg-ed" id="cap" aria-label="Legenda">${esc(text)}</textarea><div class="acoes" style="margin-top:10px"><button class="btn prim" data-a="salvar">Salvar legenda</button><button class="btn" data-a="cancelaredit">Cancelar</button></div><p class="dica">${MV?'Ao salvar, a legenda volta para o cliente aprovar.':'Ao salvar, a MV recebe sua versão e a legenda volta para aprovação.'}</p></div>
      ${editada?`<p class="dica" style="margin-top:8px">Legenda editada por ${esc((REV[r.id].texto||{}).by)} · ${quando(REV[r.id].texto)} ${podeEditar?'· <button class="btn link" data-a="restaurar">voltar à original</button>':''}</p>`:''}
@@ -359,7 +357,7 @@ document.addEventListener('click',async ev=>{
   if(b.dataset.i!=null){escolher(+b.dataset.i);$('#v-lista').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.nav){const n=cur+ +b.dataset.nav;if(DATA[n])escolher(n);return}
   if(cur===null)return;const r=DATA[cur];
-  if(b.dataset.pub){b.disabled=true;if(await enviar({id:r.id,campo:'publicacao',status:b.dataset.pub,link:($('#publink')||{}).value||''})){toast('Publicação atualizada.');renderTudo()}b.disabled=false;return}
+  if(b.dataset.pub){b.disabled=true;if(await enviar({id:r.id,campo:'publicacao',status:b.dataset.pub,link:part(r.id,'publicacao').valor||''})){toast('Publicação atualizada.');renderTudo()}b.disabled=false;return}
   if(b.dataset.int){const st=b.dataset.int;let nota=b.dataset.nota||'';if(st==='ajuste'){nota=$('#nota-int').value.trim();if(!nota){toast('Escreva o que precisa mudar.');$('#nota-int').focus();return}}
     b.disabled=true;if(await enviar({id:r.id,campo:'interno',status:st,nota})){toast(st==='liberado'?'Liberado: o cliente já pode aprovar.':st==='ajuste'?'Pedido de ajuste interno enviado.':'Voltou para a revisão interna.');renderTudo()}else b.disabled=false;return}
   const a=b.dataset.a;if(!a)return;
