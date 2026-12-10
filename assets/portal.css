@@ -32,6 +32,9 @@ h1,h2,h3{line-height:1.15}
 .topo .marca img{height:26px;width:auto;display:block}
 .marca-cli{display:flex;align-items:center;gap:14px}
 .marca-cli .cli{font-weight:700;font-size:20px;letter-spacing:.01em}
+.marca-cli .cli-logo{display:flex;align-items:center;background:#fff;border-radius:8px;padding:5px 10px;height:40px;box-sizing:border-box}
+.marca-cli .cli-logo img{height:30px;max-width:170px;width:auto;object-fit:contain}
+.logo-cli{display:block;height:40px;max-width:180px;width:auto;object-fit:contain;object-position:left center;margin-bottom:10px}
 .marca-cli .div{width:1px;height:24px;background:rgba(255,255,255,.3)}
 .marca-cli img{height:18px;width:auto;display:block}
 .marca-cli .voltar{color:#fff;text-decoration:none;font-size:22px;line-height:1;padding:6px 8px;border-radius:8px}

@@ -122,6 +122,9 @@ foreach ($usados as $k => $quem) {
   $lista = $sub === 'media' ? $midia : $paginas;
   if (!isset($lista[$f])) $faltando[$k] = array_keys($quem);
 }
+// O logo do cliente aparece no topo do portal: avisa se o projeto.json aponta para um arquivo que não está em media/.
+$lgf = isset($info['logo']) ? basename((string)$info['logo']) : '';
+if ($lgf !== '' && !logo_url($p, $info)) $faltando['media/' . $lgf] = ['Logo do cliente, no topo do portal'];
 $hero = '';
 ?><!DOCTYPE html>
 <html lang="pt-BR"><head><?= cabeca_html("Arquivos | $nome · MV") ?>

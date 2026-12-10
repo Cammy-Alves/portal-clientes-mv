@@ -52,6 +52,7 @@ if (!eh_mv($u)) {
   <div class="grade" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
   <?php foreach ($projs as $p): $rev = estado_revisoes($p['slug']); $n = array_sum(pendencias($p['slug'], $rev)); ?>
     <a class="cartao" href="<?= h(url_inicio($p['slug'])) ?>" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px">
+      <?php $lg = logo_url($p['slug']); if ($lg): ?><img class="logo-cli" src="<?= h($lg) ?>" alt=""><?php endif; ?>
       <b style="font-size:21px"><?= h(isset($p['nome']) ? $p['nome'] : $p['slug']) ?></b>
       <span class="suave pequeno"><?= h(isset($p['periodo']) ? $p['periodo'] : '') ?></span>
       <span style="margin-top:10px"><?= $n ? '<span class="st aguardando">' . $n . ' esperando você</span>' : '<span class="st aprovado">Tudo em dia</span>' ?></span>
@@ -199,6 +200,7 @@ $mostrar = isset($_GET['fila']) ? $fila : array_slice($fila, 0, 8);
     <?php if (!$cartoes): ?><p class="suave">Nenhum projeto na pasta de projetos.</p><?php endif; ?>
     <?php foreach ($cartoes as $k): ?>
     <article class="cartao" style="margin-bottom:14px">
+      <?php $lg = logo_url($k['slug']); if ($lg): ?><img class="logo-cli" src="<?= h($lg) ?>" alt=""><?php endif; ?>
       <h3 style="margin:0;font-size:20px"><?= h($k['nome']) ?></h3>
       <?php if ($k['periodo']): ?><p class="suave pequeno" style="margin:2px 0 0"><?= h($k['periodo']) ?></p><?php endif; ?>
       <div class="nums3">

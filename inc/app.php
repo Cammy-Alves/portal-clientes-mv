@@ -652,13 +652,23 @@ function topo_mv_html($u, $atual, $hero = '', $classe = 'bg-w') {
 }
 
 /** Topo de um projeto (cliente ou MV olhando o projeto). */
+/** Endereço do logo do cliente (campo "logo" do projeto.json, arquivo na pasta media/). Vazio se não houver. */
+function logo_url($slug, $info = null) {
+  if ($info === null) $info = projeto_info($slug);
+  $f = isset($info['logo']) ? basename((string)$info['logo']) : '';
+  if ($f === '' || !preg_match('/^[A-Za-z0-9._ ()-]+\.(png|jpe?g|webp|svg|gif)$/i', $f)) return '';
+  $arq = arquivo_projeto($slug, 'media/' . $f);
+  if (!$arq) return '';
+  return 'midia.php?p=' . rawurlencode($slug) . '&f=' . rawurlencode($f) . '&v=' . (int)@filemtime($arq);
+}
 function topo_html($u, $p, $info, $atual, $badges = [], $hero = '', $classe = '') {
   $nome = isset($info['nome']) ? $info['nome'] : $p;
   $h = '<header class="topo ' . h($classe ?: ($hero ? 'bg-parcial' : 'liso')) . '"><nav class="topo-nav" aria-label="Seções do projeto">';
   $h .= '<div class="marca-cli">';
   if (eh_mv($u)) $h .= '<a class="voltar" href="./" title="Voltar ao Hoje da MV">←<span class="sr"> Voltar ao Hoje</span></a>';
   elseif (count(projetos_do_usuario($u)) > 1) $h .= '<a class="voltar" href="./?todos=1" title="Ver meus projetos">←<span class="sr"> Meus projetos</span></a>';
-  $h .= '<span class="cli">' . h($nome) . '</span><span class="div" aria-hidden="true"></span><img src="assets/logo-mv.png" alt="com MV Marketing"></div><div class="abas">';
+  $lg = logo_url($p, $info);
+  $h .= ($lg ? '<span class="cli-logo"><img src="' . h($lg) . '" alt="' . h($nome) . '"></span>' : '<span class="cli">' . h($nome) . '</span>') . '<span class="div" aria-hidden="true"></span><img src="assets/logo-mv.png" alt="com MV Marketing"></div><div class="abas">';
   foreach (modulos_do_projeto($p, $u) as $m) {
     $n = !empty($badges[$m['id']]) ? (int)$badges[$m['id']] : 0;
     $b = $n ? ' <span class="badge"><span class="sr">, </span>' . $n . '<span class="sr"> ' . ($n > 1 ? 'esperando' : 'esperando') . '</span></span>' : '';
