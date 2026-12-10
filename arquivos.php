@@ -153,8 +153,8 @@ $hero = '';
 
   <?php if ($faltando): ?>
   <section class="cartao secao" style="margin-bottom:32px;box-shadow:inset 4px 0 0 var(--aj-tx),var(--sombra)" aria-labelledby="t-falta">
-    <h2 id="t-falta" class="t" style="font-size:20px"><?= count($faltando) ?> arquivo(s) que os posts usam e ainda não estão no servidor</h2>
-    <p class="suave" style="margin:4px 0 10px">Enquanto faltar, o cliente vê um espaço vazio no lugar da peça. Envie com o nome exato.</p>
+    <h2 id="t-falta" class="t" style="font-size:20px"><?= count($faltando) === 1 ? '1 arquivo usado no portal ainda não está' : count($faltando) . ' arquivos usados no portal ainda não estão' ?> no servidor</h2>
+    <p class="suave" style="margin:4px 0 10px">Enquanto faltar, aparece um espaço vazio no lugar. Envie com exatamente este nome.</p>
     <ul class="falta"><?php foreach ($faltando as $k => $quem): ?><li><b><?= h($k) ?></b> <span class="uso">· <?= h(implode(' · ', array_slice($quem, 0, 3))) ?></span>
       <form method="post" enctype="multipart/form-data" style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:6px"><?= csrf_campo() ?><input type="hidden" name="acao" value="enviar"><input type="hidden" name="destino" value="<?= h(strpos($k, 'paginas/') === 0 ? 'paginas' : 'media') ?>"><input type="hidden" name="nome_exato" value="<?= h(substr($k, strpos($k, '/') + 1)) ?>">
         <input type="file" name="arquivos[]" aria-label="Arquivo para <?= h($k) ?>" required style="min-height:0;padding:6px;max-width:260px"><button class="btn peq">Enviar com este nome</button></form></li><?php endforeach; ?></ul>
@@ -189,7 +189,7 @@ $hero = '';
           <td class="uso"><?= $q ? h(implode(' · ', array_slice($q, 0, 3)) . (count($q) > 3 ? ' · +' . (count($q) - 3) : '')) : '<span class="suave">Nenhum post ou aba</span>' ?></td>
           <td class="pequeno" style="white-space:nowrap"><?= h(tamanho($d['tam'])) ?></td>
           <td class="pequeno" style="white-space:nowrap"><?= h(date('d/m/Y H:i', $d['data'])) ?></td>
-          <td><?php if ($d['aqui']): ?><form method="post"><?= csrf_campo() ?><input type="hidden" name="acao" value="tirar"><input type="hidden" name="destino" value="<?= $sub ?>"><input type="hidden" name="arquivo" value="<?= h($f) ?>"><button type="button" class="btn link" data-conf>Tirar</button><button class="btn peq" hidden><?= $q ? 'Tirar mesmo assim' : 'Confirmar' ?></button></form><?php endif; ?></td></tr>
+          <td><?php if ($d['aqui']): ?><form method="post"><?= csrf_campo() ?><input type="hidden" name="acao" value="tirar"><input type="hidden" name="destino" value="<?= $sub ?>"><input type="hidden" name="arquivo" value="<?= h($f) ?>"><button type="button" class="btn link" data-conf>Mandar para a lixeira</button><button class="btn peq" hidden><?= $q ? 'Está em uso: mandar mesmo assim' : 'Confirmar: mandar para a lixeira' ?></button></form><?php endif; ?></td></tr>
       <?php endforeach; ?></tbody></table></div>
     <?php endif; ?>
   </section>
@@ -201,7 +201,7 @@ const s=document.getElementById('solta'),a=document.getElementById('arq'),e=docu
 ['dragleave','drop'].forEach(t=>s.addEventListener(t,ev=>{ev.preventDefault();s.classList.remove('sobre')}));
 s.addEventListener('drop',ev=>{a.files=ev.dataTransfer.files;a.dispatchEvent(new Event('change'))});
 a.addEventListener('change',()=>{const fs=[...a.files];const tot=fs.reduce((x,f)=>x+f.size,0);const mb=b=>(b/1048576).toFixed(1).replace('.',',')+' MB';
-  e.textContent=fs.length?`${fs.length} arquivo(s) escolhido(s), ${mb(tot)} no total.`+(LIM&&tot>LIM?` Passa do limite do servidor (${mb(LIM)}): mande em partes.`:''):''});
+  e.textContent=fs.length?`${fs.length} arquivo${fs.length>1?'s':''} escolhido${fs.length>1?'s':''}, ${mb(tot)} no total.`+(LIM&&tot>LIM?` Passa do limite do servidor (${mb(LIM)}): mande em partes.`:''):''});
 document.getElementById('f-env').addEventListener('submit',ev=>{const b=ev.target.querySelector('button.prim');b.disabled=true;b.textContent='Enviando… não feche a página'});
 document.addEventListener('click',ev=>{const d=ev.target.closest('[data-conf]');if(!d)return;d.hidden=true;const b=d.nextElementSibling;b.hidden=false;b.focus();setTimeout(()=>{b.hidden=true;d.hidden=false},6000)});
 </script>

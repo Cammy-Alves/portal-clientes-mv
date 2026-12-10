@@ -46,7 +46,7 @@ $feitos = $aRevisar - $nPend;
 $primeiro = primeiro_nome($u);
 if ($mv) $h1 = $nPend ? "O cliente tem $nPend " . ($nPend > 1 ? 'itens' : 'item') . ' para aprovar.' : 'Nada esperando o cliente agora.';
 elseif (!$pode) $h1 = "Olá, $primeiro.";
-else $h1 = $nPend ? "Olá, $primeiro. " . ($nPend > 1 ? "$nPend itens esperam" : '1 item espera') . ' por você.' : "Olá, $primeiro. Tudo em dia por aqui.";
+else $h1 = $nPend ? "Olá, $primeiro. " . ($nPend > 1 ? "$nPend itens esperam" : '1 item espera') . ' a sua aprovação.' : "Olá, $primeiro. Tudo em dia por aqui.";
 $partes = [];
 if ($cont['aguardando']) $partes[] = $cont['aguardando'] . ($cont['aguardando'] > 1 ? ' posts' : ' post');
 foreach ($planos as $pl) if ($pl['pend']) $partes[] = mb_strtolower(mb_substr($pl['rotulo'], 0, 1)) . mb_substr($pl['rotulo'], 1) . ($pl['n'] > 1 ? " ({$pl['pend']} itens)" : '');
@@ -98,8 +98,8 @@ $whats = !empty($info['whatsapp']) ? preg_replace('/\D/', '', $info['whatsapp'])
     <?php foreach ($planos as $pl): $tudo = $pl['ok'] === $pl['n']; $k = $pl['pend'] ? 'aguardando' : ($tudo ? 'aprovado' : 'ajuste'); ?>
       <div class="cartao"><div style="flex:1 1 220px">
         <p class="olho"><?= h($pl['rotulo']) ?></p>
-        <p style="margin:0;font-weight:600;font-size:18px"><?= h($pl['n'] > 1 ? $pl['n'] . ' itens' : $pl['titulo']) ?></p>
-        <p style="margin:8px 0 0"><span class="st <?= $k ?>"><?= h($pl['pend'] ? ($mv ? 'Com o cliente' : ($pl['n'] > 1 ? $pl['pend'] . ' esperando você' : 'Esperando você')) : ($tudo ? 'Aprovado' . ($pl['valor'] ? ' · ' . $pl['valor'] : '') : ($mv ? 'Ajuste pedido' : 'Em ajuste pela MV'))) ?></span></p>
+        <p style="margin:0;font-weight:600;font-size:18px"><?= h($pl['n'] > 1 ? $pl['n'] . ' partes para aprovar' : $pl['titulo']) ?></p>
+        <p style="margin:8px 0 0"><span class="st <?= $k ?>"><?= h($pl['pend'] ? ($mv ? 'Com o cliente' : ($pl['n'] > 1 ? ($pl['pend'] === $pl['n'] ? 'Nenhuma respondida ainda' : $pl['pend'] . ' de ' . $pl['n'] . ' esperando você') : 'Esperando você')) : ($tudo ? 'Aprovado' . ($pl['valor'] ? ' · ' . $pl['valor'] : '') : ($mv ? 'Ajuste pedido' : 'Em ajuste pela MV'))) ?></span></p>
       </div><a class="btn <?= $pl['pend'] && $pode && !$mv ? 'prim' : '' ?>" href="<?= h($pl['url']) ?>"><?= $pl['pend'] && $pode && !$mv ? 'Ver e aprovar' : 'Abrir' ?></a></div>
     <?php endforeach; ?>
     </div>

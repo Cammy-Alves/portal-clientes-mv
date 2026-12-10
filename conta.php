@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $nova = isset($_POST['nova']) ? (string)$_POST['nova'] : '';
   $rep = isset($_POST['repetir']) ? (string)$_POST['repetir'] : '';
   $row = usuario_por_id($u['id']);
-  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) $erro = 'A página expirou. Tente de novo.';
+  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) $erro = 'Esta página ficou aberta por muito tempo. Tente de novo agora.';
   elseif (bloqueado_por_tentativas($u['login'])) $erro = 'Muitas tentativas. Aguarde 15 minutos e tente de novo.';
   elseif (empty($row['senha_hash']) || !password_verify($atual, $row['senha_hash'])) { registrar_falha($u['login']); $erro = 'A senha atual não confere.'; }
   elseif ($e = validar_senha_nova($nova, $rep)) $erro = $e;

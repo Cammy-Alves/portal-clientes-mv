@@ -12,7 +12,7 @@ $erro = '';
 if ($alvo && $_SERVER['REQUEST_METHOD'] === 'POST') {
   $nova = isset($_POST['nova']) ? (string)$_POST['nova'] : '';
   $rep = isset($_POST['repetir']) ? (string)$_POST['repetir'] : '';
-  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) $erro = 'A página expirou. Tente de novo.';
+  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) $erro = 'Esta página ficou aberta por muito tempo. Tente de novo agora.';
   elseif ($e = validar_senha_nova($nova, $rep)) $erro = $e;
   else {
     definir_senha($alvo['id'], $nova);

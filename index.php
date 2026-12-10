@@ -6,7 +6,7 @@ header('X-Robots-Tag: noindex, nofollow');
 
 $erro = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) $erro = 'A página expirou. Tente de novo.';
+  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) $erro = 'Esta página ficou aberta por muito tempo. Tente de novo agora.';
   else {
     $r = tentar_login(isset($_POST['login']) ? (string)$_POST['login'] : '', isset($_POST['senha']) ? (string)$_POST['senha'] : '');
     if ($r === true) { header('Location: ./', true, 303); exit; }
@@ -27,12 +27,13 @@ if (!$u): ?><!DOCTYPE html>
   <?php if ($erro): ?><div class="aviso erro" role="alert" style="margin-top:14px"><?= h($erro) ?></div><?php endif; ?>
   <?= csrf_campo() ?>
   <label class="campo" for="login">Usuário</label>
-  <input id="login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus value="<?= h(isset($_POST['login']) ? $_POST['login'] : '') ?>">
+  <p class="dica" id="dica-login" style="margin:2px 0 6px">É o nome de acesso que a MV enviou para você, por exemplo “ana.unnio”.</p>
+  <input id="login" name="login" aria-describedby="dica-login" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus value="<?= h(isset($_POST['login']) ? $_POST['login'] : '') ?>">
   <label class="campo" for="senha">Senha</label>
   <input id="senha" name="senha" type="password" autocomplete="current-password" required>
   <label class="check" style="margin-top:12px"><input type="checkbox" id="ver"> Mostrar a senha</label>
   <button class="btn prim grande" type="submit">Entrar</button>
-  <p class="dica" style="margin-top:18px">Esqueceu a senha? Fale com a equipe da MV: ela envia um link para você criar uma nova.</p>
+  <p class="dica" style="margin-top:18px">Esqueceu a senha? Peça à equipe da MV um link para criar uma nova.</p>
 </form>
 <script>document.getElementById('ver').addEventListener('change',e=>{document.getElementById('senha').type=e.target.checked?'text':'password'})</script>
 </body></html>
@@ -86,17 +87,17 @@ foreach (todos_os_projetos() as $pr) {
     $k = status_post($r, $rev);
     $ate = dias_entre($hoje, $r['date']);
     $link = $urlP . '#' . rawurlencode($r['id']);
-    if ($k === 'aguardando') { $c['cliente']++; if ($ate <= 3 && $ate >= -7) $fila[] = [2, ($ate < 0 ? 'Data passou e o post não foi aprovado' : ($ate === 0 ? 'Vai ao ar hoje e ainda não foi aprovado' : "Vai ao ar em $ate " . ($ate > 1 ? 'dias' : 'dia') . ' e ainda não foi aprovado')), "$nome · “{$r['title']}” · " . ddmm_iso($r['date']), $link, 'Abrir post', false]; }
+    if ($k === 'aguardando') { $c['cliente']++; if ($ate <= 3 && $ate >= -7) $fila[] = [2, ($ate < 0 ? 'Passou da data e o cliente não aprovou' : ($ate === 0 ? 'Vai ao ar hoje e o cliente não aprovou' : ($ate === 1 ? 'Vai ao ar amanhã e o cliente não aprovou' : "Vai ao ar em $ate dias e o cliente não aprovou"))), "$nome · “{$r['title']}” · " . ddmm_iso($r['date']) . ($ate < 0 ? ' · cobre o cliente ou mude a data' : ''), $link, 'Abrir post', false]; }
     elseif ($k === 'interno') { $c['mv']++; $fila[] = [1, 'Revisão interna: “' . $r['title'] . '”', "$nome · post de " . ddmm_iso($r['date']) . ' · o cliente ainda não vê', $link, 'Revisar', true]; }
     elseif ($k === 'interno_ajuste') { $c['mv']++; $fila[] = [1, 'Ajuste interno pedido em “' . $r['title'] . '”', $nome . ' · ' . (isset($rev[$r['id']]['interno']['by']) ? 'pedido por ' . $rev[$r['id']]['interno']['by'] : ''), $link, 'Ver o pedido', true]; }
     elseif ($k === 'ajuste') { $c['mv']++; $totAjustes++; $fila[] = [1, 'Ajuste pedido em “' . $r['title'] . '”', "$nome · post de " . ddmm_iso($r['date']), $link, 'Ver o pedido', true]; }
-    elseif ($k === 'aprovado') { $c['ok']++; if ($ate <= 2) $fila[] = [2, 'Aprovado e ainda não programado', "$nome · “{$r['title']}” · " . ddmm_iso($r['date']), $link, 'Marcar programado', false]; }
-    elseif ($k === 'programado') { $c['ok']++; if ($ate < 0 && $ate >= -14) $fila[] = [3, 'Data passou: o post saiu?', "$nome · “{$r['title']}” · marque como publicado", $link, 'Marcar publicado', false]; }
+    elseif ($k === 'aprovado') { $c['ok']++; if ($ate <= 2) $fila[] = [2, 'Aprovado, falta programar', "$nome · “{$r['title']}” · " . ddmm_iso($r['date']), $link, 'Marcar programado', false]; }
+    elseif ($k === 'programado') { $c['ok']++; if ($ate < 0 && $ate >= -14) $fila[] = [3, 'Já passou da data: o post foi publicado?', "$nome · “{$r['title']}” · se saiu, marque como publicado", $link, 'Marcar publicado', false]; }
     if ($r['date'] >= $hoje && $k !== 'publicado' && !$prox) $prox = $r + ['_k' => $k];
     // legenda editada pelo cliente e ainda não vista
     if (isset($rev[$r['id']]['texto']) && $rev[$r['id']]['texto']['v'] !== null && !(isset($rev[$r['id']]['texto_visto']) && $rev[$r['id']]['texto_visto']['rid'] > $rev[$r['id']]['texto']['rid'])) {
       $c['mv']++;
-      $fila[] = [1, 'Cliente editou a legenda de “' . $r['title'] . '”', $nome . ' · ' . data_local($rev[$r['id']]['texto']['at'], $fuso, 'd/m H:i'), 'feedbacks.php?p=' . rawurlencode($s), 'Revisar', true];
+      $fila[] = [1, 'O cliente editou a legenda de “' . $r['title'] . '”', $nome . ' · ' . data_local($rev[$r['id']]['texto']['at'], $fuso, 'd/m H:i'), 'feedbacks.php?p=' . rawurlencode($s), 'Revisar', true];
     }
   }
   foreach (itens_plano($s) as $it) {
@@ -149,7 +150,7 @@ function frase_atividade($a) {
 
 $n = count($fila);
 $dataHoje = DIAS_LONGOS[(int)date('w')] . ', ' . (int)date('j') . ' de ' . MESES[(int)date('n') - 1];
-$titulo = $n ? ($n === 1 ? '1 coisa pede a MV hoje.' : "$n coisas pedem a MV hoje.") : 'Nada pendente com a MV hoje.';
+$titulo = $n ? ($n === 1 ? '1 tarefa para a MV hoje.' : "$n tarefas para a MV hoje.") : 'Nenhuma tarefa para a MV hoje.';
 $lead = ($totAjustes ? ($totAjustes === 1 ? '1 ajuste pedido pelos clientes.' : "$totAjustes ajustes pedidos pelos clientes.") : 'Nenhum ajuste pedido pelos clientes.') . ' '
   . ($totCliente ? ($totCliente === 1 ? '1 item está com os clientes, esperando aprovação.' : "$totCliente itens estão com os clientes, esperando aprovação.") : 'Nada esperando aprovação dos clientes.');
 $hero = '<p class="sobre">' . h(ucfirst($dataHoje)) . '</p><h1>' . h($titulo) . '</h1><p class="lead">' . h($lead) . '</p>';
@@ -176,7 +177,7 @@ $mostrar = isset($_GET['fila']) ? $fila : array_slice($fila, 0, 8);
 <main class="miolo hoje">
   <section aria-labelledby="fila">
     <h2 id="fila" class="t">Sua fila</h2>
-    <p class="suave" style="margin:4px 0 20px">Em ordem de urgência. Quando o item é resolvido, ele sai daqui sozinho.</p>
+    <p class="suave" style="margin:4px 0 20px">O mais urgente vem primeiro. Quando a tarefa é feita, ela sai daqui sozinha.</p>
     <?php if (!$fila): ?><div class="cartao"><b>Tudo em dia.</b> <span class="suave">Nenhum ajuste pedido, nenhum post perto da data sem aprovação.</span></div><?php endif; ?>
     <ol class="fila">
       <?php foreach ($mostrar as $i => $f): ?>
@@ -188,7 +189,7 @@ $mostrar = isset($_GET['fila']) ? $fila : array_slice($fila, 0, 8);
     <?php if (count($fila) > count($mostrar)): ?><p><a href="?fila=todos">Ver os <?= count($fila) ?> itens da fila →</a></p><?php endif; ?>
 
     <h2 class="t" style="font-size:20px;margin:44px 0 14px">Atividade recente</h2>
-    <?php if (!$atividade): ?><p class="suave">Nada registrado ainda.</p><?php endif; ?>
+    <?php if (!$atividade): ?><p class="suave">Nenhuma resposta dos clientes ainda. Quando alguém aprovar ou pedir ajuste, aparece aqui.</p><?php endif; ?>
     <div><?php foreach ($atividade as $a): ?>
       <div class="ativ"><time datetime="<?= h($a['at']) ?>"><?= h(data_local($a['at'], $a['fuso'], 'd/m H:i')) ?></time>
         <span><b><?= h($a['quem']) ?></b> <?= h(frase_atividade($a)) ?> · <?= h($a['nome']) ?></span></div>

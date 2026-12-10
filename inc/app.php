@@ -282,7 +282,7 @@ function tentar_login($login, $senha) {
     }
   }
   registrar_falha($login);
-  return 'Usuário ou senha incorretos.';
+  return 'Usuário ou senha não conferem. Confira as letras maiúsculas e minúsculas e tente de novo.';
 }
 
 function definir_senha($id, $senha) {
@@ -718,12 +718,12 @@ function resumo_do_modulo($slug, $m) {
   if (isset($d['totais']['investido'], $d['totais']['leads'])) {
     $t = $d['totais'];
     return array_merge(['titulo' => 'Resultados dos anúncios'], $base, [
-      'data' => 'retrato de ' . ddmm_iso(isset($d['gerado']) ? $d['gerado'] : ''),
+      'data' => 'atualizado em ' . ddmm_iso(isset($d['gerado']) ? $d['gerado'] : ''),
       'destaque' => 2,
       'numeros' => [
         ['valor' => brl_curto($t['investido']), 'rotulo' => 'investidos'],
         ['valor' => number_format($t['leads'], 0, ',', '.'), 'rotulo' => 'pessoas deixaram contato'],
-        ['valor' => $t['leads'] ? brl_curto($t['investido'] / $t['leads']) : '–', 'rotulo' => 'por pessoa interessada'],
+        ['valor' => $t['leads'] ? brl_curto($t['investido'] / $t['leads']) : '–', 'rotulo' => 'por pessoa que deixou contato'],
       ]]);
   }
   if (isset($d['clipping']) && is_array($d['clipping'])) {

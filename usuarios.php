@@ -15,14 +15,14 @@ function voltar($q = '') { header('Location: usuarios.php' . $q, true, 303); exi
 function flash($tipo, $msg, $link = '') { $_SESSION['us_msg'] = [$tipo, $msg, $link]; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) { flash('erro', 'A página expirou. Tente de novo.'); voltar(); }
+  if (!csrf_ok(isset($_POST['csrf']) ? $_POST['csrf'] : '')) { flash('erro', 'Esta página ficou aberta por muito tempo. Tente de novo agora.'); voltar(); }
   $acao = isset($_POST['acao']) ? (string)$_POST['acao'] : '';
   $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
   $alvo = $id ? usuario_por_id($id) : null;
 
   if ($acao === 'importar') {
     $n = importar_usuarios_config();
-    flash('ok', $n ? "$n usuário(s) trazidos do config.php, com a mesma senha de antes (agora criptografada). Confira o papel de cada um." : 'Todos os usuários do config.php já estavam aqui.');
+    flash('ok', $n ? ($n === 1 ? '1 usuário trazido' : "$n usuários trazidos") . " do config.php, com a mesma senha de antes (agora criptografada). Confira o papel de cada um." : 'Todos os usuários do config.php já estavam aqui.');
     voltar();
   }
 
@@ -135,7 +135,7 @@ $hero = '<p class="sobre">Só administradores</p><h1>Usuários</h1><p class="lea
   </div><?php endif; ?>
 
   <?php if ($faltamConfig): ?>
-  <div class="aviso" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 360px"><b><?= $faltamConfig ?> usuário(s) ainda estão só no config.php antigo.</b> Eles já conseguem entrar (e vêm para cá sozinhos no primeiro login), mas você pode trazer todos agora com a mesma senha.</span>
+  <div class="aviso" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 360px"><b><?= $faltamConfig === 1 ? '1 usuário ainda está' : $faltamConfig . ' usuários ainda estão' ?> só no config.php antigo.</b> Eles já conseguem entrar (e vêm para cá sozinhos no primeiro login), mas você pode trazer todos agora com a mesma senha.</span>
     <form method="post"><?= csrf_campo() ?><input type="hidden" name="acao" value="importar"><button class="btn prim peq">Trazer do config.php</button></form></div>
   <?php endif; ?>
 

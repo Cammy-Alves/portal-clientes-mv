@@ -155,7 +155,7 @@ tr.arq td{opacity:.6}
     </tbody></table></div>
   <?php endif; ?>
   <p class="suave" style="margin-top:20px;font-size:15px">Arquivar desfaz o registro (por exemplo, um teste ou um clique errado) sem apagar: ele continua no histórico completo.</p>
-  <p style="font-size:15px">Para trazer ao Claude: <?php foreach ($nomes as $s => $n): ?><a href="exportar.php?p=<?= h(rawurlencode($s)) ?>&amp;formato=texto" target="_blank" rel="noopener"><?= h($n) ?> (texto)</a> · <a href="exportar.php?p=<?= h(rawurlencode($s)) ?>&amp;formato=csv"><?= h($n) ?> (planilha)</a> &nbsp; <?php endforeach; ?></p>
+  <p style="font-size:15px">Baixar para usar com o Claude: <?php foreach ($nomes as $s => $n): ?><a href="exportar.php?p=<?= h(rawurlencode($s)) ?>&amp;formato=texto" target="_blank" rel="noopener"><?= h($n) ?> (texto)</a> · <a href="exportar.php?p=<?= h(rawurlencode($s)) ?>&amp;formato=csv"><?= h($n) ?> (planilha)</a> &nbsp; <?php endforeach; ?></p>
 </main>
 <script>
 document.addEventListener('click',e=>{const b=e.target.closest('[data-arq]');if(!b)return;b.hidden=true;const c=b.nextElementSibling;c.hidden=false;c.focus();setTimeout(()=>{c.hidden=true;b.hidden=false},6000)});
