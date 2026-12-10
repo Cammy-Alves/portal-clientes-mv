@@ -298,7 +298,7 @@ function validar_senha_nova($senha, $repetida) {
 function salvar_acesso($uid, $slug, $nivel, $restrito) {
   db()->prepare('DELETE FROM portal_acessos WHERE usuario_id = ? AND projeto = ?')->execute([(int)$uid, $slug]);
   db()->prepare('INSERT INTO portal_acessos (usuario_id, projeto, nivel, restrito) VALUES (?,?,?,?)')
-    ->execute([(int)$uid, $slug, isset(NIVEIS[$nivel]) ? $nivel : 'leitura', $restrito ? 1 : 0]);
+    ->execute([(int)$uid, $slug, array_key_exists($nivel, NIVEIS) ? $nivel : 'leitura', $restrito ? 1 : 0]);
 }
 
 /* ---------- Links de convite e de nova senha ---------- */

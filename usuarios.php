@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($nome === '') $erro = 'Preencha o nome.';
     elseif (!preg_match('/^[a-z0-9._@-]{3,60}$/', $login)) $erro = 'O usuário precisa ter de 3 a 60 caracteres: letras minúsculas, números, ponto, hífen, @ ou _.';
     elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $erro = 'O e-mail não parece válido.';
-    elseif (!isset(PAPEIS[$papel])) $erro = 'Escolha o papel.';
+    elseif (!array_key_exists($papel, PAPEIS)) $erro = 'Escolha o papel.';
     else { $outro = usuario_por_login($login); if ($outro && (int)$outro['id'] !== $id) $erro = 'Esse usuário já existe. Escolha outro.'; }
     if (!$erro && $alvo && $alvo['papel'] === 'admin' && $papel !== 'admin') {
       if ((int)$alvo['id'] === $u['id']) $erro = 'Você não pode tirar o seu próprio papel de administrador.';
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($papel === 'cliente') {
       $ac = isset($_POST['acesso']) && is_array($_POST['acesso']) ? $_POST['acesso'] : [];
       $rs = isset($_POST['restrito']) && is_array($_POST['restrito']) ? $_POST['restrito'] : [];
-      foreach ($slugs as $s) if (!empty($ac[$s]) && isset(NIVEIS[$ac[$s]])) salvar_acesso($id, $s, $ac[$s], !empty($rs[$s]));
+      foreach ($slugs as $s) if (!empty($ac[$s]) && array_key_exists($ac[$s], NIVEIS)) salvar_acesso($id, $s, $ac[$s], !empty($rs[$s]));
     }
     if (!$alvo) {
       $tok = criar_token($id, 'convite', 7);
