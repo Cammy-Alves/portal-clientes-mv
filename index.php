@@ -18,12 +18,13 @@ $u = usuario_atual();
 
 /* ---------- Login ---------- */
 if (!$u): ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html('Área do cliente | MV Marketing') ?></head>
+<html lang="pt-BR"><head><?= cabeca_html(NOME_PORTAL . ' | MV Marketing') ?></head>
 <body class="tela-centro">
 <form class="caixa" method="post" autocomplete="on">
   <img class="logo" src="assets/logo-mv.png" alt="MV Marketing">
-  <p class="olho">Área do cliente</p>
+  <p class="olho">Central MV</p>
   <h1>Entrar</h1>
+  <p class="suave" style="margin:4px 0 0">Tudo o que a MV faz pela sua marca, num lugar só.</p>
   <?php if ($erro): ?><div class="aviso erro" role="alert" style="margin-top:14px"><?= h($erro) ?></div><?php endif; ?>
   <?= csrf_campo() ?>
   <label class="campo" for="login">Usuário</label>
@@ -47,7 +48,7 @@ if (!eh_mv($u)) {
 <html lang="pt-BR"><head><?= cabeca_html('Seus projetos | MV Marketing') ?></head>
 <body>
 <header class="topo bg-parcial"><nav class="topo-nav"><a class="marca" href="./"><img src="assets/logo-mv.png" alt="MV Marketing"></a><div class="abas"></div><?= menu_usuario_html($u) ?></nav>
-<div class="hero"><p class="sobre">Área do cliente</p><h1>Olá, <?= h(primeiro_nome($u)) ?>.</h1><p class="lead">Escolha o projeto que você quer abrir.</p></div></header>
+<div class="hero"><p class="sobre">Central MV</p><h1>Olá, <?= h(primeiro_nome($u)) ?>.</h1><p class="lead">Escolha o projeto que você quer abrir.</p></div></header>
 <main class="miolo">
   <?php if (!$projs): ?><div class="aviso">Ainda não há projeto liberado para o seu usuário. Fale com a equipe da MV.</div><?php endif; ?>
   <div class="grade" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
@@ -156,7 +157,7 @@ $lead = ($totAjustes ? ($totAjustes === 1 ? '1 ajuste pedido pelos clientes.' : 
 $hero = '<p class="sobre">' . h(ucfirst($dataHoje)) . '</p><h1>' . h($titulo) . '</h1><p class="lead">' . h($lead) . '</p>';
 $mostrar = isset($_GET['fila']) ? $fila : array_slice($fila, 0, 8);
 ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html('Hoje | Portal MV') ?>
+<html lang="pt-BR"><head><?= cabeca_html('Hoje | ' . NOME_PORTAL) ?>
 <style>
 .hoje{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
 .hoje>section{flex:999 1 560px}.hoje>aside{flex:1 1 360px}

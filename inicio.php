@@ -68,7 +68,7 @@ if ($botoes) $hero .= '<div class="acoes">' . implode('', $botoes) . '</div>';
 
 $whats = !empty($info['whatsapp']) ? preg_replace('/\D/', '', $info['whatsapp']) : (!empty(cfg()['whatsapp_mv']) ? preg_replace('/\D/', '', cfg()['whatsapp_mv']) : '');
 ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html("Início | $nome · MV") ?>
+<html lang="pt-BR"><head><?= cabeca_html("Início | $nome · " . NOME_PORTAL) ?>
 <style>
 .pubs article{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
 .pubs article:hover{box-shadow:inset 0 0 0 2px var(--ameixa)}

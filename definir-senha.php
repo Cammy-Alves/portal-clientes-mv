@@ -22,7 +22,7 @@ if ($alvo && $_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 }
 ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html('Criar senha | Portal MV') ?></head>
+<html lang="pt-BR"><head><?= cabeca_html('Criar senha | ' . NOME_PORTAL) ?></head>
 <body class="tela-centro">
 <?php if (!$alvo): ?>
 <main class="caixa">
@@ -34,9 +34,9 @@ if ($alvo && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php else: ?>
 <form class="caixa" method="post" autocomplete="on">
   <img class="logo" src="assets/logo-mv.png" alt="MV Marketing">
-  <p class="olho">Área do cliente</p>
+  <p class="olho">Central MV</p>
   <h1>Olá, <?= h(primeiro_nome($alvo)) ?>.</h1>
-  <p class="suave" style="margin:0">Crie a sua senha para entrar no portal.</p>
+  <p class="suave" style="margin:0">Crie a sua senha para entrar na Central MV.</p>
   <?php if ($erro): ?><div class="aviso erro" role="alert" style="margin-top:16px"><?= h($erro) ?></div><?php endif; ?>
   <?= csrf_campo() ?><input type="hidden" name="t" value="<?= h($t) ?>">
   <label class="campo" for="usuario">Seu usuário</label>

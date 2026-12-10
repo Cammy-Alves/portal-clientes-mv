@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $tok = criar_token($id, 'convite', 7);
       $link = url_portal() . 'definir-senha.php?t=' . $tok;
       $env = '';
-      if ($email && !empty($_POST['enviar']) && enviar_email($email, 'Seu acesso ao portal da MV Marketing', "Olá, $nome.\n\nA MV Marketing criou o seu acesso ao portal de clientes.\n\nSeu usuário: $login\nCrie sua senha por este link (vale por 7 dias):\n$link\n\nQualquer dúvida, é só responder a este e-mail.")) $env = ' O link também foi enviado para ' . $email . '.';
+      if ($email && !empty($_POST['enviar']) && enviar_email($email, 'Seu acesso à Central MV', "Olá, $nome.\n\nA MV Marketing criou o seu acesso à Central MV, onde você acompanha tudo o que fazemos pela sua marca: aprovações, calendário de posts e resultados.\n\nSeu usuário: $login\nCrie sua senha por este link (vale por 7 dias):\n$link\n\nQualquer dúvida, é só responder a este e-mail.")) $env = ' O link também foi enviado para ' . $email . '.';
       flash('ok', "Usuário criado. Mande o link abaixo para $nome criar a senha. Ele vale por 7 dias e funciona uma vez só.$env", $link);
     } else flash('ok', 'Alterações salvas.');
     voltar("?editar=$id");
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tok = criar_token($id, $alvo['senha_hash'] ? 'senha' : 'convite', 7);
     $link = url_portal() . 'definir-senha.php?t=' . $tok;
     $env = '';
-    if ($alvo['email'] && !empty($_POST['enviar']) && enviar_email($alvo['email'], 'Crie sua senha do portal da MV Marketing', "Olá, {$alvo['nome']}.\n\nUse este link para criar uma senha nova para o portal de clientes da MV Marketing (vale por 7 dias):\n$link\n\nSeu usuário: {$alvo['login']}\n\nSe você não pediu, ignore este e-mail: a senha atual continua valendo.")) $env = ' O link também foi enviado para ' . $alvo['email'] . '.';
+    if ($alvo['email'] && !empty($_POST['enviar']) && enviar_email($alvo['email'], 'Crie sua senha da Central MV', "Olá, {$alvo['nome']}.\n\nUse este link para criar uma senha nova para a Central MV (vale por 7 dias):\n$link\n\nSeu usuário: {$alvo['login']}\n\nSe você não pediu, ignore este e-mail: a senha atual continua valendo.")) $env = ' O link também foi enviado para ' . $alvo['email'] . '.';
     flash('ok', 'Link gerado. Ele vale por 7 dias e funciona uma vez só. A senha atual continua valendo até a pessoa criar a nova.' . $env, $link);
     voltar("?editar=$id");
   }
@@ -110,9 +110,9 @@ if ($formAnt) { foreach (['nome', 'login', 'email', 'papel'] as $k) if (isset($f
 
 $nomesP = []; foreach ($projs as $pr) $nomesP[$pr['slug']] = isset($pr['nome']) ? $pr['nome'] : $pr['slug'];
 $temRestrito = []; foreach ($projs as $pr) foreach (isset($pr['modulos']) ? $pr['modulos'] : [] as $m) if (!empty($m['restrito'])) $temRestrito[$pr['slug']][] = isset($m['titulo']) ? $m['titulo'] : $m['id'];
-$hero = '<p class="sobre">Só administradores</p><h1>Usuários</h1><p class="lead">Quem entra no portal, o que cada um vê e quem pode aprovar.</p>';
+$hero = '<p class="sobre">Só administradores</p><h1>Usuários</h1><p class="lead">Quem entra na Central MV, o que cada um vê e quem pode aprovar.</p>';
 ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html('Usuários | Portal MV') ?>
+<html lang="pt-BR"><head><?= cabeca_html('Usuários | ' . NOME_PORTAL) ?>
 <style>
 .duas{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
 .duas>.lista-u{flex:999 1 560px}.duas>.form-u{flex:1 1 420px;position:sticky;top:16px}
@@ -131,7 +131,7 @@ $hero = '<p class="sobre">Só administradores</p><h1>Usuários</h1><p class="lea
 <?= topo_mv_html($u, 'usuarios', $hero, 'liso') ?>
 <main class="miolo">
   <?php if ($msg): ?><div class="aviso <?= $msg[0] === 'erro' ? 'erro' : 'ok' ?>" role="<?= $msg[0] === 'erro' ? 'alert' : 'status' ?>"><?= h($msg[1]) ?>
-    <?php if ($msg[2]): ?><div class="link-box"><input type="text" id="lnk" readonly value="<?= h($msg[2]) ?>" aria-label="Link para criar a senha"><button class="btn peq" type="button" data-copiar="lnk">Copiar link</button><a class="btn peq" target="_blank" rel="noopener" href="https://wa.me/?text=<?= h(rawurlencode('Seu acesso ao portal da MV Marketing: crie sua senha por este link (vale 7 dias): ' . $msg[2])) ?>">Enviar pelo WhatsApp</a></div><?php endif; ?>
+    <?php if ($msg[2]): ?><div class="link-box"><input type="text" id="lnk" readonly value="<?= h($msg[2]) ?>" aria-label="Link para criar a senha"><button class="btn peq" type="button" data-copiar="lnk">Copiar link</button><a class="btn peq" target="_blank" rel="noopener" href="https://wa.me/?text=<?= h(rawurlencode('Seu acesso à Central MV, da MV Marketing: crie sua senha por este link (vale 7 dias): ' . $msg[2])) ?>">Enviar pelo WhatsApp</a></div><?php endif; ?>
   </div><?php endif; ?>
 
   <?php if ($faltamConfig): ?>

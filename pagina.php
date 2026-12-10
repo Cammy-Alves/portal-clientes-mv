@@ -4,7 +4,7 @@ require __DIR__ . '/inc/app.php';
 iniciar_sessao();
 header('X-Robots-Tag: noindex, nofollow');
 $u = usuario_atual();
-if (!$u) { http_response_code(401); exit('Entre no portal para ver esta página.'); }
+if (!$u) { http_response_code(401); exit('Entre na Central MV para ver esta página.'); }
 $p = isset($_GET['p']) ? (string)$_GET['p'] : '';
 $mid = isset($_GET['m']) ? (string)$_GET['m'] : '';
 if (!pode_ver($u, $p)) { http_response_code(404); exit('Página não encontrada.'); }

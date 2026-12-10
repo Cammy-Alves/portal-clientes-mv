@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   else { definir_senha($u['id'], $nova); session_regenerate_id(true); $ok = 'Senha trocada. Use a nova senha na próxima vez que entrar.'; }
 }
 ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html('Minha conta | Portal MV') ?></head>
+<html lang="pt-BR"><head><?= cabeca_html('Minha conta | ' . NOME_PORTAL) ?></head>
 <body class="tela-centro">
 <form class="caixa" method="post">
   <img class="logo" src="assets/logo-mv.png" alt="MV Marketing">
@@ -33,6 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <p class="dica">Pelo menos 10 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.</p>
   <label class="campo" for="repetir">Repita a senha nova</label><input id="repetir" name="repetir" type="password" autocomplete="new-password" minlength="10" required>
   <button class="btn prim grande">Trocar senha</button>
-  <p style="text-align:center;margin:18px 0 0"><a href="./">← Voltar ao portal</a></p>
+  <p style="text-align:center;margin:18px 0 0"><a href="./">← Voltar para a Central MV</a></p>
 </form>
 </body></html>

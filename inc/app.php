@@ -1,11 +1,13 @@
 <?php
 /**
- * Portal de clientes MV Marketing: funções compartilhadas.
+ * Central MV (portal de clientes da MV Marketing): funções compartilhadas.
  * Compatível com PHP 7.4+. Pasta bloqueada para acesso pela web (inc/.htaccess).
  *
  * Regra da casa: arquivos (código, projeto.json, data.json, páginas) chegam pelo Git.
  * O que muda no dia a dia (aprovações, datas, publicação, usuários) fica no banco.
  */
+const NOME_PORTAL = 'Central MV';
+const LINHA_PORTAL = 'Tudo o que a MV faz pela sua marca, num lugar só.';
 
 define('RAIZ', dirname(__DIR__));
 date_default_timezone_set('America/Sao_Paulo');
@@ -509,7 +511,7 @@ function smtp_enviar($c, $assunto, $corpo, $paraTxt) {
   $cmd("MAIL FROM:<$de>", 250);
   foreach ($para as $p) $cmd("RCPT TO:<$p>", 250);
   $cmd('DATA', 354);
-  $cab = "From: Portal MV <$de>\r\nTo: " . implode(', ', $para) . "\r\nSubject: =?UTF-8?B?" . base64_encode($assunto) . "?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nDate: " . date('r') . "\r\n";
+  $cab = "From: " . NOME_PORTAL . " <$de>\r\nTo: " . implode(', ', $para) . "\r\nSubject: =?UTF-8?B?" . base64_encode($assunto) . "?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nDate: " . date('r') . "\r\n";
   $msg = $cab . "\r\n" . chunk_split(base64_encode($corpo)) . "\r\n.";
   $cmd($msg, 250);
   $cmd('QUIT', 221);
@@ -686,7 +688,7 @@ function rodape_html($esq = '', $dir = '') {
 /** Página simples de erro com o visual do portal. */
 function pagina_erro($codigo, $msg) {
   http_response_code($codigo);
-  echo '<!DOCTYPE html><html lang="pt-BR"><head>' . cabeca_html('Portal MV') . '</head><body class="tela-centro"><main class="caixa"><img class="logo" src="assets/logo-mv.png" alt="MV Marketing"><h1>' . h($msg) . '</h1><p><a class="btn" href="./">Voltar ao início</a></p></main></body></html>';
+  echo '<!DOCTYPE html><html lang="pt-BR"><head>' . cabeca_html(NOME_PORTAL) . '</head><body class="tela-centro"><main class="caixa"><img class="logo" src="assets/logo-mv.png" alt="MV Marketing"><h1>' . h($msg) . '</h1><p><a class="btn" href="./">Voltar ao início</a></p></main></body></html>';
   exit;
 }
 

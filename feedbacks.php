@@ -103,7 +103,7 @@ foreach ($projs as $pr) { if ($fp !== '' && $fp !== $pr['slug']) continue; forea
 function link_filtro($mud) { $q = array_merge(['p' => isset($_GET['p']) ? $_GET['p'] : '', 's' => isset($_GET['s']) ? $_GET['s'] : 'abertos', 'v' => isset($_GET['v']) ? $_GET['v'] : 'atual'], $mud); return 'feedbacks.php?' . http_build_query(array_filter($q, 'strlen')); }
 $hero = '<p class="sobre">Uso interno da MV</p><h1>Feedbacks dos clientes</h1><p class="lead">' . (int)$cont['ajuste'] . ' ' . ($cont['ajuste'] === 1 ? 'ajuste pedido' : 'ajustes pedidos') . ' · ' . (int)$cont['texto'] . ' ' . ($cont['texto'] === 1 ? 'legenda editada' : 'legendas editadas') . ' pelo cliente · ' . (int)$cont['aprovado'] . ' ' . ($cont['aprovado'] === 1 ? 'item aprovado' : 'itens aprovados') . '</p>';
 ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html('Feedbacks dos clientes | Portal MV') ?>
+<html lang="pt-BR"><head><?= cabeca_html('Feedbacks dos clientes | ' . NOME_PORTAL) ?>
 <style>
 .fb{white-space:pre-wrap;max-width:46ch}
 .tabela td a{color:var(--ink);font-weight:600;text-decoration:none}.tabela td a:hover{color:var(--rosa)}

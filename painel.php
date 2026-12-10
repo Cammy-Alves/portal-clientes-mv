@@ -18,7 +18,7 @@ $visao = isset($_GET['v']) && $_GET['v'] === 'agenda' ? 'agenda' : 'lista';
 $rev0 = estado_revisoes($p);
 ?><!DOCTYPE html>
 <html lang="pt-BR">
-<head><?= cabeca_html("Posts | $nome · MV") ?>
+<head><?= cabeca_html("Posts | $nome · " . NOME_PORTAL) ?>
 <style>
 .barra{max-width:1240px;margin:0 auto;padding:28px 32px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .barra h1{margin:0;font-size:clamp(28px,3vw,36px);font-weight:900}

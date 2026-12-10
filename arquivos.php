@@ -124,10 +124,10 @@ foreach ($usados as $k => $quem) {
 }
 // O logo do cliente aparece no topo do portal: avisa se o projeto.json aponta para um arquivo que não está em media/.
 $lgf = isset($info['logo']) ? basename((string)$info['logo']) : '';
-if ($lgf !== '' && !logo_url($p, $info)) $faltando['media/' . $lgf] = ['Logo do cliente, no topo do portal'];
+if ($lgf !== '' && !logo_url($p, $info)) $faltando['media/' . $lgf] = ['Logo do cliente, no topo da Central MV'];
 $hero = '';
 ?><!DOCTYPE html>
-<html lang="pt-BR"><head><?= cabeca_html("Arquivos | $nome · MV") ?>
+<html lang="pt-BR"><head><?= cabeca_html("Arquivos | $nome · " . NOME_PORTAL) ?>
 <style>
 .envio{display:grid;gap:14px}
 .solta{border:2px dashed #CDB7D6;border-radius:14px;padding:26px;text-align:center;background:#FCFAFD;cursor:pointer}
@@ -153,7 +153,7 @@ $hero = '';
 
   <?php if ($faltando): ?>
   <section class="cartao secao" style="margin-bottom:32px;box-shadow:inset 4px 0 0 var(--aj-tx),var(--sombra)" aria-labelledby="t-falta">
-    <h2 id="t-falta" class="t" style="font-size:20px"><?= count($faltando) === 1 ? '1 arquivo usado no portal ainda não está' : count($faltando) . ' arquivos usados no portal ainda não estão' ?> no servidor</h2>
+    <h2 id="t-falta" class="t" style="font-size:20px"><?= count($faltando) === 1 ? '1 arquivo usado na Central MV ainda não está' : count($faltando) . ' arquivos usados na Central MV ainda não estão' ?> no servidor</h2>
     <p class="suave" style="margin:4px 0 10px">Enquanto faltar, aparece um espaço vazio no lugar. Envie com exatamente este nome.</p>
     <ul class="falta"><?php foreach ($faltando as $k => $quem): ?><li><b><?= h($k) ?></b> <span class="uso">· <?= h(implode(' · ', array_slice($quem, 0, 3))) ?></span>
       <form method="post" enctype="multipart/form-data" style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:6px"><?= csrf_campo() ?><input type="hidden" name="acao" value="enviar"><input type="hidden" name="destino" value="<?= h(strpos($k, 'paginas/') === 0 ? 'paginas' : 'media') ?>"><input type="hidden" name="nome_exato" value="<?= h(substr($k, strpos($k, '/') + 1)) ?>">

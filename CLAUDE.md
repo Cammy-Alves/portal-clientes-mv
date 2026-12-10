@@ -1,6 +1,6 @@
-# Portal de clientes MV · regras do repositório
+# Central MV (portal de clientes MV) · regras do repositório
 
-Portal em PHP (7.4+) da Agência MV Marketing, em `mvmarketing.com.br/clientes`. Lá os clientes aprovam posts, planos e estratégias e acompanham os resultados. Hospedagem: Umbler (Apache + MySQL). Cada envio para a branch `main` é publicado por FTP pelo GitHub Actions (`.github/workflows/publicar.yml`).
+Central MV: portal em PHP (7.4+) da Agência MV Marketing, em `mvmarketing.com.br/clientes`. Lá os clientes aprovam posts, planos e estratégias e acompanham os resultados. Hospedagem: Umbler (Apache + MySQL). Cada envio para a branch `main` é publicado por FTP pelo GitHub Actions (`.github/workflows/publicar.yml`).
 
 ## Regra de ouro: o que vai em arquivo e o que vai no banco
 - **Arquivo (Git):** código, `projetos/<cliente>/projeto.json` (abas), `data.json` (posts), planos (`.json` + `.html`) e páginas de resultado (`paginas/*.html`). É o que o Claude gera e atualiza.
@@ -46,6 +46,7 @@ Página de resultado: para os números aparecerem no Início, inclua `<script ty
 - Público mais velho e pouco familiarizado com tecnologia: texto-base de 17px, botões de 48px de altura ou mais, uma ação principal por tela, rótulos escritos ("Aprovar post", nunca só um ícone), confirmação em duas etapas para o que não se desfaz, nada que dependa de passar o mouse.
 - Leis de UX aplicadas: menos opções por tela (Hick), alvos grandes e perto de onde o olho está (Fitts), padrões que a pessoa já conhece (Jakob), resposta imediata a cada clique com um aviso na tela (Doherty), agrupar o que é do mesmo assunto (proximidade) e mostrar o progresso ("12 de 18 respondidos").
 - Nada com cara de modelo pronto: sem gradiente em todo canto, sem cartões todos iguais, sem emoji decorativo.
+- O nome da ferramenta é **Central MV** (constante `NOME_PORTAL` em `inc/app.php`), com a linha "Tudo o que a MV faz pela sua marca, num lugar só." Não chame de "portal" na tela do cliente.
 - Escreva para quem usa: "Esperando você", não "Pendente"; nada de jargão (lead, CTA) na tela do cliente.
 
 ## Antes de enviar

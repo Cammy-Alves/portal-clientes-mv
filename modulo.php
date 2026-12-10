@@ -31,7 +31,7 @@ if ($m['tipo'] === 'plano' || $comProposta) {
 ?><!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<?= cabeca_html((isset($m['titulo']) ? $m['titulo'] : 'Projeto') . " | $nome · MV") ?>
+<?= cabeca_html((isset($m['titulo']) ? $m['titulo'] : 'Projeto') . " | $nome · " . NOME_PORTAL) ?>
 <style>
 :root{--pink:#E90649;--plum:#572960;--soft:#5E5266;--line:#E6DEEA;--panel:#F6F2F7;--tint:#F3ECF7;--ok:#11694A;--warn:#9A2B14;--grad:linear-gradient(90deg,#FC6D5A 0%,#E90649 100%)}
 /* nomes antigos de variáveis continuam valendo para os planos já escritos */
