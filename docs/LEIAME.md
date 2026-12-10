@@ -1,0 +1,60 @@
+# Portal de clientes MV · como instalar e usar a versão nova
+
+A versão nova sobe **ao lado** da atual, em `mvmarketing.com.br/clientes-novo`. As duas usam o mesmo banco. O portal de hoje continua funcionando até você decidir trocar.
+
+## 1. Ligar a publicação automática (uma vez)
+No GitHub, abra o repositório **portal-clientes-mv** → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Crie os quatro:
+
+| Nome | O que pôr |
+|---|---|
+| `FTP_SERVIDOR` | o servidor de FTP que aparece no painel do Umbler |
+| `FTP_USUARIO` | o usuário de FTP |
+| `FTP_SENHA` | a senha de FTP |
+| `FTP_PASTA` | a pasta de destino, terminando em `/`. Abra o FTP e veja onde está a pasta `clientes` de hoje. Se for `public/clientes/`, use `public/clientes-novo/` |
+
+Se a publicação falhar com erro de conexão segura, crie na aba **Variables** a variável `FTP_PROTOCOLO` com o valor `ftp`.
+
+## 2. Preparar a pasta nova no Umbler (uma vez)
+1. **Backup antes de tudo.** Baixe a pasta `clientes` inteira e exporte o banco pelo phpMyAdmin.
+2. **Apague o `LEIAME.md` da pasta `clientes` atual.** Hoje ele abre para qualquer pessoa na internet.
+3. Pelo FTP, crie a pasta `clientes-novo` ao lado da `clientes`.
+4. Copie o `config.php` da pasta `clientes` para a `clientes-novo`. Ele nunca passa pelo GitHub.
+5. Abra a cópia e acrescente esta linha logo depois de `'db_senha' => ...,`:
+   ```php
+   'pasta_projetos' => __DIR__ . '/../clientes/projetos',
+   ```
+   Assim o portal novo usa os mesmos projetos, artes e vídeos de hoje, sem copiar nada.
+6. Opcional: rode o `sql/schema.sql` no phpMyAdmin (aba SQL, colar e Executar). Se você pular este passo, o portal cria as tabelas sozinho na primeira visita.
+
+## 3. Publicar
+Cada envio para a branch `main` publica sozinho. Acompanhe na aba **Actions** do GitHub: verde publicou, vermelho não publicou nada (e o motivo aparece lá). Para publicar de novo sem mudar nada: Actions → **Publicar no Umbler** → **Run workflow**.
+
+## 4. Primeiro acesso e usuários
+- Entre em `mvmarketing.com.br/clientes-novo` com o **seu** usuário e a senha de hoje. O primeiro usuário da MV a entrar vira **administrador**.
+- Em **Usuários**, clique em **Trazer do config.php**. Todos passam para o banco com a mesma senha, agora criptografada.
+- Ajuste os papéis: Camilla **Administrador**, Bete **Equipe**.
+- Cliente novo: **+ Novo usuário** → escolha os projetos e se a pessoa aprova ou só vê → o portal gera um link para ela criar a senha (vale 7 dias, uma vez só). Mande o link pelo WhatsApp. A MV nunca vê nem escolhe a senha de ninguém.
+- Esqueceu a senha: abra o usuário → **Gerar link de nova senha**.
+- Saiu da empresa: **Desativar**. O histórico continua com o nome da pessoa.
+
+## 5. Dois ajustes nos projetos
+No `projeto.json` da UNNIO (pasta `clientes/projetos/unnio/`):
+- acrescente `"fuso": "America/Manaus",` no começo, para os horários saírem no fuso de Manaus;
+- na aba de leads, acrescente `"restrito": true`. Ela some para quem não tem a marca **Vê abas restritas** (dê a marca só para a diretoria).
+
+## 6. Testar antes de trocar
+1. Entre como MV: confira o **Hoje**, os clientes, o calendário e os feedbacks.
+2. Crie um usuário de teste com **Só vê** num projeto e entre com ele: ele não pode ter botão de aprovar.
+3. Crie outro com **Aprova**, aprove um post e peça ajuste em outro. Confira se aparecem no **Hoje** e em **Feedbacks**, e se o portal antigo mostra o mesmo (o banco é o mesmo).
+4. Em **Feedbacks** → **Histórico completo**, arquive esses testes.
+5. Abra pelo celular.
+
+## 7. Trocar (quando estiver tudo certo)
+1. Renomeie `clientes` para `clientes-antigo` e `clientes-novo` para `clientes`.
+2. No `config.php` da pasta nova, troque a linha de projetos para `'pasta_projetos' => __DIR__ . '/../clientes-antigo/projetos',`. Mais tarde, quando os projetos estiverem no GitHub, a linha sai.
+3. No GitHub, troque o segredo `FTP_PASTA` para a pasta `clientes`.
+4. Os clientes entram de novo uma vez (o login novo vale só para a pasta nova) e continuam com a mesma senha.
+5. Depois de alguns dias sem problema, apague a lista `usuarios` do `config.php`: as senhas em texto puro deixam de existir.
+
+## O que vem na fase 2
+Plano de mídia e relatórios com o visual novo, dashboards sem iframe, upload de artes e vídeos pelo próprio portal, os projetos dentro do GitHub (o Claude atualiza posts e páginas direto), e o envio de e-mail com uma conta dedicada.

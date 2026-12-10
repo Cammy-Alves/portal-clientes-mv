@@ -1,0 +1,43 @@
+# Publica o portal no Umbler a cada envio para a branch main.
+# Segredos (GitHub > Settings > Secrets and variables > Actions):
+#   FTP_SERVIDOR  ex.: ftp.mvmarketing.com.br
+#   FTP_USUARIO   usuário de FTP do Umbler
+#   FTP_SENHA     senha de FTP
+#   FTP_PASTA     pasta de destino, terminando em /  ex.: public/clientes-novo/
+# Variável opcional (aba Variables): FTP_PROTOCOLO = ftp, se o servidor não aceitar ftps.
+name: Publicar no Umbler
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir o PHP (nada sobe se houver erro)
+        run: |
+          set -e
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Enviar por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVIDOR }}
+          username: ${{ secrets.FTP_USUARIO }}
+          password: ${{ secrets.FTP_SENHA }}
+          server-dir: ${{ secrets.FTP_PASTA }}
+          protocol: ${{ vars.FTP_PROTOCOLO || 'ftps' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            docs/**
+            tests/**
+            sql/**
+            CLAUDE.md
+            README.md
+            config.php
+            projetos/*/media/**

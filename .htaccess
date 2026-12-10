@@ -1,0 +1,23 @@
+# Portal de clientes MV
+Options -Indexes
+DirectoryIndex index.php
+
+# Arquivos internos nunca abrem pelo navegador (dados, documentação, configuração, estado do deploy)
+<FilesMatch "^(?!robots\.txt$).*\.(md|json|sql|log|bak|txt|yml|yaml|lock|dist|sh|py|ini)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(config\.php|config\.example\.php|gerar_config\.html)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# HTTPS obrigatório. Deixado desligado de propósito: ligue só depois de testar,
+# porque alguns servidores ficam em loop de redirecionamento atrás de proxy.
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} off
+#   RewriteCond %{HTTP:X-Forwarded-Proto} !https
+#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+# </IfModule>

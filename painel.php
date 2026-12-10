@@ -1,0 +1,334 @@
+<?php
+/** Aba Posts: aprovação um a um (lista) e calendário do mês (agenda). */
+require __DIR__ . '/inc/app.php';
+iniciar_sessao();
+header('X-Robots-Tag: noindex, nofollow');
+$u = usuario_atual();
+if (!$u) { header('Location: ./'); exit; }
+$p = isset($_GET['p']) ? (string)$_GET['p'] : '';
+if (!pode_ver($u, $p)) pagina_erro(404, 'Projeto não encontrado.');
+$info = projeto_info($p);
+$nome = isset($info['nome']) ? $info['nome'] : $p;
+$mv = eh_mv($u);
+$pode = pode_aprovar($u, $p);
+$mp = modulo_por_tipo($p, 'posts');
+$modAtual = isset($_GET['m']) ? (string)$_GET['m'] : ($mp ? $mp['id'] : 'conteudo');
+$filtroIni = isset($_GET['f']) && in_array($_GET['f'], ['pend', 'adj', 'ok', 'all'], true) ? $_GET['f'] : 'all';
+$visao = isset($_GET['v']) && $_GET['v'] === 'agenda' ? 'agenda' : 'lista';
+$rev0 = estado_revisoes($p);
+?><!DOCTYPE html>
+<html lang="pt-BR">
+<head><?= cabeca_html("Posts | $nome · MV") ?>
+<style>
+.barra{max-width:1240px;margin:0 auto;padding:28px 32px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.barra h1{margin:0;font-size:clamp(28px,3vw,36px);font-weight:900}
+.barra .res{margin:6px 0 0;color:var(--suave)}
+.troca{display:inline-flex;background:#fff;border-radius:12px;box-shadow:var(--sombra);padding:4px;gap:4px}
+.troca button{font:600 16px Poppins,sans-serif;border:0;background:none;color:var(--ink);padding:10px 18px;border-radius:9px;min-height:46px;cursor:pointer}
+.troca button[aria-pressed=true]{background:var(--ink);color:#fff}
+.area{max-width:1240px;margin:0 auto;padding:20px 32px 56px}
+@media(max-width:640px){.barra,.area{padding-left:18px;padding-right:18px}}
+
+/* lista + detalhe */
+.revisao{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);background:#fff;border-radius:var(--raio);box-shadow:var(--sombra);overflow:clip;min-height:70vh}
+aside.lado{border-right:1px solid var(--linha);padding:18px 14px;max-height:100vh;overflow:auto;position:sticky;top:0}
+aside.lado .pilulas{margin:0 4px 10px}
+aside.lado .pilulas button{font-size:14px;padding:7px 13px;min-height:42px}
+ol.lista{list-style:none;margin:0;padding:0}
+.mes{font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ameixa);margin:16px 6px 6px}
+.linha{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;padding:11px 8px;border-radius:12px;border:0;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;cursor:pointer}
+.linha .d{font:700 22px/1 Poppins,sans-serif;text-align:center}.linha .d small{display:block;font:400 12px Poppins,sans-serif;color:var(--suave);margin-top:4px}
+.linha .t{font-size:15px;line-height:1.35;font-weight:600}.linha .t .sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px;font-weight:400;color:var(--suave)}
+.linha .st{font-size:12.5px;padding:2px 10px}
+.linha:hover{background:var(--fundo)}.linha[aria-current=true]{background:var(--esp-bg);box-shadow:inset 4px 0 0 var(--rosa)}
+#detalhe{padding:26px clamp(18px,2.6vw,36px) 48px}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.cab h2{margin:0;font-size:clamp(23px,2.4vw,30px);font-weight:700;max-width:32ch;text-wrap:balance}
+.meta{color:var(--suave);font-size:16px;margin-top:6px}
+.nav{display:flex;gap:8px}
+.estado{margin-top:18px;border-radius:14px;padding:16px 20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;background:var(--fundo)}
+.estado.aguardando{background:var(--esp-bg)}.estado.ajuste{background:var(--aj-bg)}.estado.aprovado,.estado.publicado{background:var(--ok-bg)}.estado.programado{background:var(--prog-bg)}
+.estado b{font-size:18px}.estado .quando{font-size:15px;color:var(--texto2)}
+.estado a{font-weight:600}
+.prova{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+.fone{border-radius:14px;background:#000;overflow:hidden;aspect-ratio:9/16;max-height:72vh;width:100%}
+.fone video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.vazio{aspect-ratio:4/5;border-radius:14px;border:2px dashed #CDB7D6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--suave)}
+.vazio b{color:var(--ink);font-size:17px;margin-bottom:6px}
+.slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.slides figure{margin:0;scroll-snap-align:center}.slides figcaption{font-size:14px;font-weight:600;margin:0 0 6px;text-align:center}
+.slides img,.arte img{width:100%;border-radius:12px;display:block;object-fit:cover}
+.dica-s{font-size:14px;color:var(--suave);text-align:center;margin:8px 0 0}
+.leg h3{font-size:17px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.texto{white-space:pre-wrap;font-size:17px;line-height:1.7;background:var(--fundo);border-radius:14px;padding:18px 20px}
+textarea.leg-ed{min-height:360px}
+.decisao{margin-top:26px;border-top:1px solid var(--linha);padding-top:20px}
+.partes{font-size:15px;color:var(--suave);margin-top:10px}
+.pedido{box-shadow:inset 3px 0 0 var(--aj-tx);padding:10px 14px;font-size:16px;background:#fff;border-radius:8px;white-space:pre-wrap;margin-top:10px}
+.pergunta{display:none;margin-top:16px;border-radius:14px;padding:18px;box-shadow:var(--sombra);background:#fff}.pergunta.aberta{display:block}
+.pergunta .onde{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 10px}
+.pergunta .efeito{margin:0 0 10px;font-size:15px;color:var(--suave)}
+.caixa-mv{margin-top:30px;border:2px dashed #CDB7D6;border-radius:14px;padding:18px;background:#FCFAFD}
+.caixa-mv h4{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ameixa)}
+.caixa-mv .lin{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.caixa-mv .lin>span{min-width:96px;font-size:15px;color:var(--suave)}
+.caixa-mv input[type=url]{flex:1 1 240px}.caixa-mv input[type=date]{max-width:200px}
+.seg{display:inline-flex;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--linha);overflow:hidden}
+.seg button{font:600 14px Poppins,sans-serif;border:0;background:#fff;padding:9px 14px;cursor:pointer;min-height:42px;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.pautas{margin-top:20px;border-top:1px solid var(--linha);padding-top:8px}
+.pautas summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ameixa);padding:8px 4px}
+.pautas ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pautas li{background:var(--fundo);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--suave)}.pautas li b{display:block;color:var(--ink)}
+@media(max-width:1100px){.prova{grid-template-columns:1fr}.prova>div:first-child{max-width:420px;width:100%;margin:0 auto}}
+@media(max-width:820px){.revisao{grid-template-columns:1fr}aside.lado{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--linha)}#lista-wrap{max-height:50vh;overflow:auto}}
+
+/* agenda */
+.resumo4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.resumo4 div{background:#fff;border-radius:14px;box-shadow:var(--sombra);padding:16px 18px}
+.resumo4 b{display:block;font-size:30px;line-height:1.1}.resumo4 span{font-size:15px;color:var(--suave)}
+@media(max-width:700px){.resumo4{grid-template-columns:1fr 1fr}}
+.mes-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.mes-cab h2{margin:0;font-size:24px;font-weight:700}
+.cal{background:#fff;border-radius:var(--raio);box-shadow:var(--sombra);overflow:hidden}
+.cal .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--fundo);border-bottom:1px solid var(--linha)}
+.cal .sem span{padding:10px 12px;font-size:14px;font-weight:600;color:var(--suave)}
+.cal .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal .dia{min-height:124px;border-right:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:8px;display:flex;flex-direction:column;gap:6px}
+.cal .dia:nth-child(7n){border-right:0}
+.cal .dia.fora{background:#FBF9FC}.cal .dia.fora .num{color:#B5A9BB}
+.cal .num{font-size:15px;font-weight:600;color:var(--texto2)}
+.cal .dia.hoje .num{background:var(--rosa);color:#fff;border-radius:999px;width:30px;height:30px;display:grid;place-items:center}
+.chip{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:6px 8px;font:600 13.5px/1.3 Poppins,sans-serif;cursor:pointer}
+.chip small{display:block;font-weight:500;font-size:12px;opacity:.9}
+.chip.aguardando{background:var(--esp-bg);color:var(--esp-tx);box-shadow:inset 0 0 0 2px #CDB7D6}
+.chip.ajuste{background:var(--aj-bg);color:var(--aj-tx)}
+.chip.aprovado{background:var(--ok-bg);color:var(--ok-tx)}
+.chip.programado{background:var(--prog-bg);color:var(--prog-tx)}
+.chip.publicado{background:var(--ok-tx);color:#fff}
+.chip.producao{background:var(--prod-bg);color:var(--prod-tx)}
+.chip:hover{filter:brightness(.96)}
+.legenda-cores{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.agenda-lista{list-style:none;margin:0;padding:0}
+.agenda-lista li button{width:100%;display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 10px;border:0;border-bottom:1px solid var(--linha);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.agenda-lista li button:hover{background:var(--fundo)}
+@media(max-width:820px){.cal .sem{display:none}.cal .dias{grid-template-columns:1fr}.cal .dia{min-height:0;border-right:0}.cal .dia.vazio-m{display:none}.cal .dia.fora{display:none}}
+</style>
+</head>
+<body>
+<?= topo_html($u, $p, $info, $modAtual, pendencias($p, $rev0)) ?>
+<div class="barra">
+  <div><h1 id="titulo">Posts</h1><p class="res" id="resumo">Carregando…</p></div>
+  <div class="troca" role="group" aria-label="Como ver os posts"><button data-v="lista" aria-pressed="<?= $visao === 'lista' ? 'true' : 'false' ?>">Um a um</button><button data-v="agenda" aria-pressed="<?= $visao === 'agenda' ? 'true' : 'false' ?>">Calendário</button></div>
+</div>
+<div class="area">
+  <?php if (!$pode): ?><div class="aviso">Seu acesso a este projeto é de leitura: você vê os posts, e a aprovação fica com quem aprova pela sua empresa.</div><?php endif; ?>
+  <div id="v-lista" <?= $visao === 'agenda' ? 'hidden' : '' ?>>
+    <div class="revisao">
+      <aside class="lado">
+        <div class="pilulas" role="group" aria-label="Filtrar posts">
+          <button data-f="pend" aria-pressed="false"><?= $mv ? 'Com o cliente' : 'Para aprovar' ?></button>
+          <button data-f="adj" aria-pressed="false">Em ajuste</button>
+          <button data-f="ok" aria-pressed="false">Aprovados</button>
+          <button data-f="all" aria-pressed="false">Todos</button>
+        </div>
+        <div id="lista-wrap"><ol class="lista" id="lista"></ol></div>
+        <?php if ($mv && !empty($info['backlog'])): ?><details class="pautas"><summary>Próximas pautas · só a MV vê</summary>
+          <?php foreach ($info['backlog'] as $grupo): ?><p class="mes"><?= h($grupo['titulo']) ?></p>
+          <ul><?php foreach ($grupo['itens'] as $it): ?><li><b><?= h($it['nome']) ?></b><?= h(isset($it['texto']) ? $it['texto'] : '') ?><?= !empty($it['tag']) ? ' · ' . h($it['tag']) : '' ?></li><?php endforeach; ?></ul>
+          <?php endforeach; ?>
+        </details><?php endif; ?>
+      </aside>
+      <section id="detalhe" aria-live="polite"><p class="suave">Carregando…</p></section>
+    </div>
+  </div>
+  <div id="v-agenda" <?= $visao === 'lista' ? 'hidden' : '' ?>>
+    <div class="resumo4" id="resumo4"></div>
+    <div class="mes-cab">
+      <h2 id="mes-titulo"></h2>
+      <div class="acoes"><button class="btn peq" data-mes="-1">← Mês anterior</button><button class="btn peq" data-mes="0">Hoje</button><button class="btn peq" data-mes="1">Próximo mês →</button></div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="legenda-cores" aria-label="Cores">
+      <span class="st aguardando"><?= $mv ? 'Com o cliente' : 'Esperando você' ?></span><span class="st ajuste"><?= $mv ? 'Ajuste pedido' : 'Em ajuste pela MV' ?></span><span class="st aprovado">Aprovado</span><span class="st programado">Programado</span><span class="st publicado">Publicado</span><span class="st producao">Em produção</span>
+    </div>
+  </div>
+</div>
+<?= rodape_html('MV Marketing · ' . $nome, isset($info['periodo']) ? $info['periodo'] : '') ?>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const MV=<?= $mv ? 'true' : 'false' ?>,PODE=<?= $pode ? 'true' : 'false' ?>,FUSO=<?= js(fuso_projeto($p)) ?>,HOJE=<?= js(hoje_projeto($p)) ?>;
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DIAS={seg:'segunda',ter:'terça',qua:'quarta',qui:'quinta',sex:'sexta',sab:'sábado','sáb':'sábado',dom:'domingo'};
+const RODAPE=<?= js(isset($info['rodape']) ? (string)$info['rodape'] : '') ?>,RODAPE_EXC=<?= js(isset($info['rodape_excecoes']) ? $info['rodape_excecoes'] : []) ?>;
+const PROJ=<?= js($p) ?>,API='api.php?p='+encodeURIComponent(PROJ);
+let DATA=<?= js(posts_do_projeto($p)) ?>;
+let REV=<?= js((object)$rev0) ?>,cur=null,filtro=<?= js($filtroIni) ?>,visao=<?= js($visao) ?>,CSRF=<?= js($_SESSION['csrf']) ?>,ocupado=false,editando=false;
+const M=f=>f?'midia.php?p='+encodeURIComponent(PROJ)+'&f='+encodeURIComponent(String(f).replace(/^media\//,'')):'';
+DATA.forEach(r=>{r.media=M(r.media);r.poster=M(r.poster);if(r.slides)r.slides=r.slides.map(M)});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=iso=>{const [y,m,d]=iso.split('-');return {d:+d,m:+m-1,y:+y}};
+const part=(id,k)=>(REV[id]||{})[k]||{};
+const ps=(id,k)=>part(id,k).s||'pendente';
+const o_peca=r=>r.kind==='video'?'o vídeo':'a arte', no_peca=r=>r.kind==='video'?'No vídeo':'Na arte';
+function status(r){const pub=ps(r.id,'publicacao');if(pub==='publicado')return'publicado';if(!r.media)return'producao';
+  const a=ps(r.id,'arte'),l=ps(r.id,'legenda');if(a==='ajuste'||l==='ajuste')return'ajuste';
+  if(a==='aprovado'&&l==='aprovado')return pub==='programado'?'programado':'aprovado';return'aguardando'}
+const LBL={aguardando:MV?'Com o cliente':'Esperando você',ajuste:MV?'Ajuste pedido':'Em ajuste pela MV',aprovado:'Aprovado',programado:'Programado',publicado:'Publicado',producao:'Em produção'};
+const GRUPO=k=>k==='aguardando'?'pend':k==='ajuste'?'adj':(k==='aprovado'||k==='programado'||k==='publicado')?'ok':'outro';
+const quando=o=>o&&o.at?new Date(o.at).toLocaleString('pt-BR',{timeZone:FUSO,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3000)}
+function revTxt(r){const t=(REV[r.id]||{}).texto;return t&&t.v!=null?t.v:null}
+function capOf(r){const v=revTxt(r);return v!=null?v:r.caption}
+function contagem(){const c={aguardando:0,ajuste:0,aprovado:0,programado:0,publicado:0,producao:0};DATA.forEach(r=>c[status(r)]++);return c}
+function resumo(){const c=contagem();const p=[];
+  if(c.aguardando)p.push(`<b style="color:var(--ameixa)">${c.aguardando} ${MV?'com o cliente':(PODE?'para você aprovar':'esperando aprovação')}</b>`);
+  if(c.ajuste)p.push(`${c.ajuste} em ajuste`);p.push(`${c.aprovado+c.programado+c.publicado} aprovados`);
+  $('#resumo').innerHTML=DATA.length+' posts · '+p.join(' · ');
+  document.querySelectorAll('[data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===filtro);if(b.dataset.f==='pend')b.textContent=(MV?'Com o cliente':'Para aprovar')+(c.aguardando?` (${c.aguardando})`:'')});
+  $('#resumo4').innerHTML=[[c.aguardando,MV?'com o cliente':(PODE?'esperando você':'esperando aprovação')],[c.ajuste,MV?'ajustes pedidos':'em ajuste pela MV'],[c.programado,c.programado===1?'programado':'programados'],[c.publicado,c.publicado===1?'publicado':'publicados']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}
+function renderLista(){let html='',ultM=-1;
+  DATA.forEach((r,i)=>{const k=status(r);if(filtro!=='all'&&GRUPO(k)!==filtro)return;const f=fmtD(r.date);
+    if(f.m!==ultM){html+=`<li class="mes">${MES[f.m]} ${f.y}</li>`;ultM=f.m}
+    html+=`<li><button class="linha" data-i="${i}" aria-current="${cur===i}"><span class="d">${String(f.d).padStart(2,'0')}<small>${esc(r.wd)}</small></span><span class="t">${esc(r.title)}<span class="sub">${esc(String(r.fmt||'').split(' · ')[0])}<span class="st ${k}">${LBL[k]}</span></span></span></button></li>`});
+  $('#lista').innerHTML=html||`<li class="suave" style="padding:10px 6px">${filtro==='pend'?(MV?'Nada com o cliente.':'Nada esperando você. Tudo em dia!'):'Nenhum post aqui.'}</li>`}
+function estadoHTML(r,k){const a=part(r.id,'arte'),l=part(r.id,'legenda'),pub=part(r.id,'publicacao');
+  if(k==='publicado')return `<div><b>Publicado</b><div class="quando">${quando(pub)}</div></div>${pub.valor?`<a href="${esc(pub.valor)}" target="_blank" rel="noopener">Ver o post publicado ↗</a>`:''}`;
+  if(k==='programado')return `<div><b>Aprovado e programado</b><div class="quando">Vai ao ar em ${fmtD(r.date).d} de ${MES[fmtD(r.date).m]}</div></div>`;
+  if(k==='aprovado'){const ult=[a,l].filter(x=>x.at).sort((x,y)=>x.at<y.at?1:-1)[0];return `<div><b>Aprovado</b><div class="quando">${ult?esc(ult.by)+' · '+quando(ult):''}</div></div>`}
+  if(k==='ajuste'){const notas=[['arte',a],['legenda',l]].filter(([,o])=>o.s==='ajuste');
+    return `<div style="flex:1 1 100%"><b>${MV?'Ajuste pedido pelo cliente':'Pedido de ajuste enviado. A MV está cuidando disso.'}</b>${notas.map(([kk,o])=>`<div class="pedido"><b style="font-size:14px">${kk==='arte'?no_peca(r):'Na legenda'}:</b> ${esc(o.note)}<div class="quando">${esc(o.by)} · ${quando(o)}</div></div>`).join('')}</div>`}
+  if(k==='producao')return `<div><b>Em produção</b><div class="quando">${esc(r.pend||'A peça aparece aqui quando estiver pronta para aprovação.')}</div></div>`;
+  const vol=[a,l].some(o=>o.s==='pendente'&&/Ajuste feito/.test(o.note||''));
+  if(MV)return `<div><b>Esperando a aprovação do cliente</b><div class="quando">${vol?'Ajuste feito e devolvido ao cliente.':'O cliente ainda não respondeu.'}</div></div>`;
+  if(!PODE)return `<div><b>Esperando aprovação</b></div>`;
+  return `<div><b>${vol?'Ajuste feito. Confira e aprove.':'Esperando sua aprovação'}</b><div class="quando">${ps(r.id,'arte')==='aprovado'?`${o_peca(r).charAt(0).toUpperCase()+o_peca(r).slice(1)} já está aprovad${r.kind==='video'?'o':'a'}. Falta a legenda.`:ps(r.id,'legenda')==='aprovado'?`A legenda já está aprovada. Falta ${o_peca(r)}.`:`Veja ${o_peca(r)} e a legenda, depois responda.`}</div></div><div class="acoes"><button class="btn ok grande" data-a="aprovar">Aprovar post</button><button class="btn grande" data-a="pedir">Pedir ajuste</button></div>`}
+function pecaHTML(r){
+  if(r.slides)return `<div class="slides">${r.slides.map((s,i)=>{const lb=(r.slideLabels||[])[i];const sto=/story/.test(s);return `<figure style="flex:0 0 ${sto?'56%':'88%'};max-width:${sto?'240px':'400px'}">${lb?`<figcaption>${esc(lb)}</figcaption>`:''}<img src="${esc(s)}" alt="${esc(r.title)}, ${esc(lb||'imagem '+(i+1))}" style="aspect-ratio:${sto?'9/16':'4/5'}" loading="lazy"></figure>`}).join('')}</div><p class="dica-s">${r.slideNote?esc(r.slideNote):r.slides.length+' imagens · arraste para o lado'}</p>`;
+  if(r.media&&r.kind!=='video')return `<div class="arte"><img src="${esc(r.media)}" alt="${esc(r.title)}" style="aspect-ratio:4/5"></div>`;
+  if(r.media)return `<div class="fone"><video src="${esc(r.media)}" poster="${esc(r.poster||'')}" controls playsinline preload="metadata" aria-label="${esc(r.title)}"></video></div>`;
+  return `<div class="vazio"><b>${esc(r.pend||'Em produção')}</b>A peça aparece aqui assim que estiver pronta para aprovação.</div>`}
+function efeitoTxt(r){const ea=$('#onde-arte'),el=$('#onde-leg');if(!ea||!el)return'';const A=ea.checked,L=el.checked;const P=o_peca(r),Pc=P.charAt(0).toUpperCase()+P.slice(1);
+  if(A&&L)return 'Os dois voltam para a MV ajustar.';
+  if(A)return `✓ A legenda fica aprovada. Só ${P} volta para a MV.`;
+  if(L)return `✓ ${Pc} fica aprovad${r.kind==='video'?'o':'a'}. Só a legenda volta para a MV. <button class="btn link" data-a="editar">Prefere corrigir a legenda você mesmo?</button>`;
+  return 'Marque onde precisa mudar. O que você não marcar fica aprovado.'}
+function atualizaEfeito(r){const e=$('#efeito');if(e)e.innerHTML=efeitoTxt(r)}
+function decisaoHTML(r,k){
+  if(k==='producao'||k==='publicado')return '';
+  const a=ps(r.id,'arte'),l=ps(r.id,'legenda');
+  const partes=`<div class="partes">${r.kind==='video'?'Vídeo':'Arte'}: ${a==='aprovado'?'aprovado':a==='ajuste'?'ajuste pedido':'esperando'} · Legenda: ${l==='aprovado'?'aprovada':l==='ajuste'?'ajuste pedido':'esperando'}</div>`;
+  if(MV||!PODE)return `<div class="decisao">${partes}</div>`;
+  const ask=`<div class="pergunta" id="pergunta"><label class="campo" for="nota" style="margin-top:0">O que precisa mudar?</label>
+    <div class="onde" role="group" aria-label="Onde precisa mudar"><label class="check"><input type="checkbox" id="onde-arte" ${a==='ajuste'?'checked':''}> ${no_peca(r)}</label><label class="check"><input type="checkbox" id="onde-leg" ${l==='ajuste'?'checked':''}> Na legenda</label></div>
+    <p class="efeito" id="efeito" aria-live="polite"></p>
+    <textarea id="nota" rows="3" placeholder="Ex.: trocar a frase da capa, encurtar a legenda…"></textarea>
+    <div class="acoes" style="margin-top:12px"><button class="btn prim" data-a="enviar">Enviar pedido de ajuste</button><button class="btn" data-a="cancelar">Cancelar</button></div></div>`;
+  if(k==='aguardando')return ask;
+  return `<div class="decisao"><div class="acoes"><button class="btn link" data-a="reabrir">Mudar minha resposta</button></div><div id="reaberto" hidden><div class="acoes"><button class="btn ok" data-a="aprovar">Aprovar post</button><button class="btn" data-a="pedir">Pedir ajuste</button></div></div>${ask}</div>`}
+function mvHTML(r,k){if(!MV)return'';const pub=part(r.id,'publicacao');const s=pub.s||'nao';const t=capOf(r)||'';
+  const aviso=RODAPE&&t.trim()&&!t.includes(RODAPE)&&!RODAPE_EXC.includes(r.id)?' · falta o aviso: '+esc(RODAPE):'';
+  const ajustes=['arte','legenda'].filter(x=>ps(r.id,x)==='ajuste');
+  return `<div class="caixa-mv"><h4>Área da MV · o cliente não vê</h4>
+   ${ajustes.length?`<div class="lin"><button class="btn prim peq" data-a="feito">Ajuste feito: devolver para aprovação</button><span class="dica">Suba a peça ou a legenda nova antes, se mudou.</span></div>`:''}
+   <div class="lin"><span>Publicação</span><span class="seg" role="group" aria-label="Publicação">${[['nao','Não programado'],['programado','Programado'],['publicado','Publicado']].map(([v,tt])=>`<button data-pub="${v}" aria-pressed="${s===v}">${tt}</button>`).join('')}</span></div>
+   <div class="lin"><span>Data</span><input type="date" id="pdata" value="${esc(r.date)}"><button class="btn peq" data-a="salvardata">Mudar data</button>${r.date_original?`<button class="btn link" data-a="dataoriginal">Voltar para ${fmtD(r.date_original).d}/${fmtD(r.date_original).m+1}</button>`:''}</div>
+   <div class="lin"><span>Link</span><input type="url" id="publink" placeholder="Link do post publicado (opcional)" value="${esc(pub.valor||'')}"><button class="btn peq" data-a="salvarlink">Salvar link</button></div>
+   <div class="lin"><span>Legenda</span><button class="btn peq" data-a="editar">Editar legenda</button><span class="dica">A legenda nova volta para o cliente aprovar.</span></div>
+   <p class="dica" style="margin:12px 0 0">${esc(r.fmt)}${r.tema?' · Tema: '+esc(r.tema):''}${r.quem?' · '+esc(r.quem):''}${r.uso?' · '+esc(r.uso):''} · Legenda: ${t.length} / 2.200 caracteres${aviso}</p></div>`}
+function renderDetalhe(){
+  const el=$('#detalhe');if(cur===null){el.innerHTML='<p class="suave">Escolha um post.</p>';return}
+  const r=DATA[cur],f=fmtD(r.date),k=status(r);const text=capOf(r)||'';const editada=revTxt(r)!=null&&revTxt(r)!==r.caption;
+  const podeEditar=(MV||PODE)&&k!=='publicado'&&text;
+  el.innerHTML=`<div class="cab"><div><h2>${esc(r.title)}</h2><div class="meta">${DIAS[r.wd]||esc(r.wd)}, ${f.d} de ${MES[f.m]} de ${f.y} · ${esc(r.fmt)}</div></div>
+   <div class="nav"><button class="btn peq" data-nav="-1" ${cur<=0?'disabled':''} aria-label="Post anterior">← Anterior</button><button class="btn peq" data-nav="1" ${cur>=DATA.length-1?'disabled':''} aria-label="Próximo post">Próximo →</button></div></div>
+   <div class="estado ${k}">${estadoHTML(r,k)}</div>${k==='aguardando'&&!MV&&PODE?decisaoHTML(r,k):''}
+   <div class="prova"><div>${pecaHTML(r)}</div>
+    <div class="leg"><h3>Legenda ${podeEditar&&!MV?'<button class="btn link" id="btnEditar" data-a="editar">Editar legenda</button>':''}</h3>
+     <div id="capVer" class="texto">${text?esc(text):'<span class="suave">Legenda em produção pela MV.</span>'}</div>
+     <div id="capEd" hidden><textarea class="leg-ed" id="cap" aria-label="Legenda">${esc(text)}</textarea><div class="acoes" style="margin-top:10px"><button class="btn prim" data-a="salvar">Salvar legenda</button><button class="btn" data-a="cancelaredit">Cancelar</button></div><p class="dica">${MV?'Ao salvar, a legenda volta para o cliente aprovar.':'Ao salvar, a MV recebe sua versão e a legenda volta para aprovação.'}</p></div>
+     ${editada?`<p class="dica" style="margin-top:8px">Legenda editada por ${esc((REV[r.id].texto||{}).by)} · ${quando(REV[r.id].texto)} ${podeEditar?'· <button class="btn link" data-a="restaurar">voltar à original</button>':''}</p>`:''}
+    </div></div>
+   ${k==='aguardando'&&!MV&&PODE?'':decisaoHTML(r,k)}${mvHTML(r,k)}`;
+  editando=false;
+}
+/* agenda */
+let mesVis=null;
+function iniMes(){if(mesVis)return;const h=fmtD(HOJE);mesVis={y:h.y,m:h.m}}
+function renderAgenda(){iniMes();const {y,m}=mesVis;$('#mes-titulo').textContent=MES[m].charAt(0).toUpperCase()+MES[m].slice(1)+' de '+y;
+  const prim=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate();const porDia={};
+  DATA.forEach((r,i)=>{const f=fmtD(r.date);if(f.y===y&&f.m===m)(porDia[f.d]=porDia[f.d]||[]).push(i)});
+  let h='<div class="sem" aria-hidden="true">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<span>${d}</span>`).join('')+'</div><div class="dias">';
+  const tot=Math.ceil((prim+nd)/7)*7;
+  for(let c=0;c<tot;c++){const d=c-prim+1;if(d<1||d>nd){h+='<div class="dia fora" aria-hidden="true"></div>';continue}
+    const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const lst=porDia[d]||[];
+    h+=`<div class="dia${iso===HOJE?' hoje':''}${lst.length?'':' vazio-m'}"><span class="num">${d}<span class="sr"> de ${MES[m]}</span></span>${lst.map(i=>{const r=DATA[i],k=status(r);return `<button class="chip ${k}" data-abrir="${i}">${esc(r.title)}<small>${LBL[k]}</small></button>`}).join('')}</div>`}
+  $('#cal').innerHTML=h+'</div>'}
+function trocarVisao(v){visao=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#v-lista').hidden=v!=='lista';$('#v-agenda').hidden=v!=='agenda';
+  try{const u=new URL(location.href);if(v==='agenda')u.searchParams.set('v','agenda');else u.searchParams.delete('v');history.replaceState(null,'',u)}catch(e){}
+  if(v==='agenda')renderAgenda()}
+function renderTudo(){resumo();renderLista();renderDetalhe();if(visao==='agenda')renderAgenda()}
+async function enviar(corpo){
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(Object.assign({csrf:CSRF},corpo))});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401){toast('Sua sessão expirou. Entre de novo.');setTimeout(()=>location.href='./',1500);return false}
+    if(!r.ok){toast(j.erro||'Não foi possível salvar. Tente de novo.');return false}
+    REV=j.rev||REV;return true}
+  catch(e){toast('Sem conexão. A ação não foi salva.');return false}}
+function proximoPendente(){for(let j=1;j<=DATA.length;j++){const i=(cur+j)%DATA.length;if(status(DATA[i])==='aguardando')return i}return null}
+function escolher(i){cur=i;try{history.replaceState(null,'','#'+DATA[cur].id)}catch(e){}renderLista();renderDetalhe();const row=document.querySelector(`.linha[data-i="${i}"]`);if(row)row.scrollIntoView({block:'nearest'})}
+document.addEventListener('change',ev=>{if(ev.target.closest('.onde')&&cur!==null)atualizaEfeito(DATA[cur])});
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.v){trocarVisao(b.dataset.v);return}
+  if(b.dataset.mes!=null){const d=+b.dataset.mes;if(d===0)mesVis=null,iniMes();else{let mm=mesVis.m+d,yy=mesVis.y;if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}mesVis={y:yy,m:mm}}renderAgenda();return}
+  if(b.dataset.abrir!=null){filtro='all';resumo();trocarVisao('lista');escolher(+b.dataset.abrir);$('#detalhe').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.dataset.f){filtro=b.dataset.f;resumo();renderLista();return}
+  if(b.dataset.i!=null){escolher(+b.dataset.i);if(innerWidth<820)$('#detalhe').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.nav){const n=cur+ +b.dataset.nav;if(DATA[n])escolher(n);return}
+  if(cur===null)return;const r=DATA[cur];
+  if(b.dataset.pub){b.disabled=true;if(await enviar({id:r.id,campo:'publicacao',status:b.dataset.pub,link:($('#publink')||{}).value||''})){toast('Publicação atualizada.');renderTudo()}b.disabled=false;return}
+  const a=b.dataset.a;if(!a)return;
+  if(a==='pedir'){$('#pergunta').classList.add('aberta');atualizaEfeito(r);$('#nota').focus();return}
+  if(a==='cancelar'){$('#pergunta').classList.remove('aberta');return}
+  if(a==='reabrir'){$('#reaberto').hidden=false;b.hidden=true;return}
+  if(a==='editar'){if($('#pergunta'))$('#pergunta').classList.remove('aberta');const be=$('#btnEditar');$('#capVer').hidden=true;$('#capEd').hidden=false;if(be)be.hidden=true;editando=true;$('#cap').focus();$('#capEd').scrollIntoView({block:'nearest'});return}
+  if(a==='cancelaredit'){renderDetalhe();return}
+  if(a==='aprovar'){b.disabled=true;let ok=true;for(const kk of ['arte','legenda'])if(ps(r.id,kk)!=='aprovado')ok=await enviar({id:r.id,campo:kk,status:'aprovado',nota:''})&&ok;
+    if(ok){const nx=proximoPendente();resumo();if(nx!==null){toast('Post aprovado. Indo para o próximo.');escolher(nx)}else{toast('Post aprovado. Você está em dia!');renderLista();renderDetalhe()}}else b.disabled=false;return}
+  if(a==='enviar'){const n=$('#nota').value.trim();const ks=[];if($('#onde-arte')&&$('#onde-arte').checked)ks.push('arte');if($('#onde-leg').checked)ks.push('legenda');
+    if(!ks.length){toast('Marque onde está o ajuste: '+no_peca(r).toLowerCase()+' ou na legenda.');return}if(!n){toast('Escreva o que precisa mudar.');$('#nota').focus();return}
+    b.disabled=true;let ok=true;for(const kk of ks)ok=await enviar({id:r.id,campo:kk,status:'ajuste',nota:n})&&ok;
+    for(const kk of ['arte','legenda'])if(!ks.includes(kk)&&ps(r.id,kk)!=='aprovado')ok=await enviar({id:r.id,campo:kk,status:'aprovado',nota:''})&&ok;
+    if(ok){toast(ks.length===2?'Pedido de ajuste enviado para a MV.':'Ajuste enviado. O resto ficou aprovado.');renderTudo()}else b.disabled=false;return}
+  if(a==='salvar'){const t=$('#cap').value;b.disabled=true;if(await enviar({id:r.id,campo:'texto',texto:t})){toast(MV?'Legenda salva. Voltou para o cliente aprovar.':'Legenda salva. A MV vai revisar.');renderTudo()}else b.disabled=false;return}
+  if(a==='restaurar'){b.disabled=true;if(await enviar({id:r.id,campo:'texto',texto:null})){toast('Legenda original restaurada.');renderTudo()}return}
+  if(a==='feito'){b.disabled=true;let ok=true;for(const kk of ['arte','legenda'])if(ps(r.id,kk)==='ajuste')ok=await enviar({id:r.id,campo:kk,status:'pendente',nota:'Ajuste feito pela MV'})&&ok;if(ok){toast('Devolvido para aprovação do cliente.');renderTudo()}else b.disabled=false;return}
+  if(a==='salvardata'||a==='dataoriginal'){const v=a==='dataoriginal'?'':$('#pdata').value;if(a==='salvardata'&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Escolha uma data.');return}b.disabled=true;if(await enviar({id:r.id,campo:'data',data:v})){toast('Data atualizada. O cliente já vê a nova data.');setTimeout(()=>{location.hash=r.id;location.reload()},700)}else b.disabled=false;return}
+  if(a==='salvarlink'){const v=$('#publink').value.trim();if(v&&!/^https?:\/\//.test(v)){toast('O link precisa começar com https://');return}b.disabled=true;if(await enviar({id:r.id,campo:'publicacao',status:ps(r.id,'publicacao')==='pendente'?'nao':ps(r.id,'publicacao'),link:v})){toast('Link salvo.');renderTudo()}else b.disabled=false;return}
+});
+async function carregar(primeira){
+  if(ocupado)return;ocupado=true;
+  try{const r=await fetch(API,{credentials:'same-origin',cache:'no-store'});if(r.status===401){location.href='./';return}
+    const j=await r.json();CSRF=j.csrf;const id=cur!==null&&DATA[cur]?DATA[cur].id:null;const antes=JSON.stringify(REV[id]||null);REV=j.rev||{};
+    const ae=document.activeElement;const digitando=editando||(ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT')&&ae.closest('#detalhe'))||($('#pergunta')&&$('#pergunta').classList.contains('aberta'));
+    resumo();renderLista();if(visao==='agenda')renderAgenda();if(primeira||(!digitando&&JSON.stringify(REV[id]||null)!==antes))renderDetalhe();
+  }catch(e){}finally{ocupado=false}}
+function iniciar(){
+  resumo();
+  if(!DATA.length){$('#detalhe').innerHTML='<p>Nenhum post neste projeto ainda.</p>';if(visao==='agenda')renderAgenda();return}
+  const h=decodeURIComponent(location.hash.slice(1));const hi=DATA.findIndex(r=>r.id===h);
+  if(hi>=0)cur=hi;else{const i=DATA.findIndex(r=>status(r)==='aguardando');cur=i>=0?i:Math.max(0,DATA.findIndex(r=>r.date>=HOJE))}
+  if(hi>=0&&visao==='agenda')trocarVisao('lista');
+  renderTudo();carregar(true);
+  addEventListener('hashchange',()=>{const i=DATA.findIndex(r=>r.id===decodeURIComponent(location.hash.slice(1)));if(i>=0&&i!==cur){trocarVisao('lista');escolher(i)}});
+  setInterval(()=>{if(!document.hidden)carregar(false)},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregar(false)});
+}
+iniciar();
+}
+</script>
+</body>
+</html>

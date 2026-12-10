@@ -1,0 +1,14 @@
+# Nunca no repositório
+config.php
+*.local.php
+.ftp-deploy-sync-state.json
+.DS_Store
+# Dados pessoais e mídia dos clientes ficam só no servidor
+projetos/*/media/
+projetos/*/paginas/leads*.html
+projetos/*/leads_*.json
+projetos/*/nomes.json
+projetos/*/cv_index.json
+projetos/*/meta.json
+# testes locais
+tests/tmp/
