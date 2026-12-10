@@ -271,7 +271,10 @@ function decisaoHTML(r,k){
 function mvHTML(r,k){if(!EQ)return'';const pub=part(r.id,'publicacao');const s=pub.s||'nao';const t=capOf(r)||'';
   const aviso=RODAPE&&t.trim()&&!t.includes(RODAPE)&&!RODAPE_EXC.includes(r.id)?' · falta o aviso: '+esc(RODAPE):'';
   const ajustes=['arte','legenda'].filter(x=>ps(r.id,x)==='ajuste');
+  const nomeArq=u=>{const m=/[?&]f=([^&]+)/.exec(u||'');return m?decodeURIComponent(m[1]):(u||'').replace(/^.*\//,'')};
+  const arqs=(r.slides&&r.slides.length?r.slides.map((x,i)=>['Card '+(i+1),x]):[[r.kind==='video'?'Vídeo':'Arte',r.media]]).concat([['Capa',r.poster]]).filter(x=>x[1]);
   return `<div class="caixa-mv"><h4>Área da MV · o cliente não vê</h4>
+   ${arqs.length?`<div class="lin"><span>Arquivos</span><span style="font-size:15px">${arqs.map(([l,u])=>`${l}: <b>${esc(nomeArq(u))}</b>`).join(' · ')}</span></div>`:''}
    ${k==='aguardando'?`<div class="lin"><span>Revisão</span><button class="btn peq" data-int="revisao" data-nota="Voltou para revisão interna">Tirar do cliente e mandar para revisão interna</button></div>`:''}
    ${ajustes.length?`<div class="lin"><button class="btn prim peq" data-a="feito">Ajuste feito: devolver para aprovação</button><span class="dica">Suba a peça ou a legenda nova antes, se mudou.</span></div>`:''}
    <div class="lin"><span>Publicação</span><span class="seg" role="group" aria-label="Publicação">${[['nao','Não programado'],['programado','Programado'],['publicado','Publicado']].map(([v,tt])=>`<button data-pub="${v}" aria-pressed="${s===v}">${tt}</button>`).join('')}</span></div>
