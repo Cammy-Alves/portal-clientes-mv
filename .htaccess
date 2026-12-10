@@ -13,11 +13,11 @@ DirectoryIndex index.php
   Require all denied
 </FilesMatch>
 
-# HTTPS obrigatório. Deixado desligado de propósito: ligue só depois de testar,
-# porque alguns servidores ficam em loop de redirecionamento atrás de proxy.
-# <IfModule mod_rewrite.c>
-#   RewriteEngine On
-#   RewriteCond %{HTTPS} off
-#   RewriteCond %{HTTP:X-Forwarded-Proto} !https
-#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
-# </IfModule>
+# HTTPS obrigatório (SSL ativo no Umbler). Se entrar em loop de redirecionamento,
+# comente este bloco de novo.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+</IfModule>
