@@ -27,7 +27,7 @@ if (!$u): ?><!DOCTYPE html>
   <?php if ($erro): ?><div class="aviso erro" role="alert" style="margin-top:14px"><?= h($erro) ?></div><?php endif; ?>
   <?= csrf_campo() ?>
   <label class="campo" for="login">Usuário</label>
-  <p class="dica" id="dica-login" style="margin:2px 0 6px">É o nome de acesso que a MV enviou para você, por exemplo “ana.unnio”.</p>
+  <p class="dica" id="dica-login" style="margin:2px 0 6px">Está no e-mail que a MV enviou, na linha “Seu usuário”.</p>
   <input id="login" name="login" aria-describedby="dica-login" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus value="<?= h(isset($_POST['login']) ? $_POST['login'] : '') ?>">
   <label class="campo" for="senha">Senha</label>
   <input id="senha" name="senha" type="password" autocomplete="current-password" required>
