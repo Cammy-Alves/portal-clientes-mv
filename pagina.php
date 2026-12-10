@@ -14,4 +14,7 @@ $arq = arquivo_pagina($p, $m);
 if (!$arq) { http_response_code(404); exit('Esta página ainda não foi publicada.'); }
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: private, no-store');
-readfile($arq);
+$html = file_get_contents($arq);
+$css = '<link rel="stylesheet" href="assets/pagina.css?v=' . (int)@filemtime(RAIZ . '/assets/pagina.css') . '">';
+$pos = stripos($html, '</head>');
+echo $pos !== false ? substr($html, 0, $pos) . $css . substr($html, $pos) : $css . $html;

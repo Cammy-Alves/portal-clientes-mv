@@ -49,9 +49,21 @@ function pasta_arquivos() {
 }
 define('PASTA_ARQUIVOS', pasta_arquivos());
 
-/** Caminho de um arquivo do projeto: primeiro na pasta principal, depois na pasta de arquivos do servidor. */
+/**
+ * Pasta onde está o projeto.json do cliente: a do GitHub (principal) se ele já migrou, senão a do servidor.
+ * Os arquivos de dados (data.json, planos, abas) saem sempre dessa mesma pasta, para não misturar versões.
+ */
+function pasta_do_projeto($slug) {
+  if (!slug_valido($slug)) return '';
+  foreach ([PASTA_PROJETOS, PASTA_ARQUIVOS] as $base) if ($base !== '' && is_file("$base/$slug/projeto.json")) return "$base/$slug";
+  return '';
+}
+
+/** Caminho de um arquivo do projeto: primeiro na pasta do projeto, depois na outra (mídia e páginas que ficam só no servidor). */
 function arquivo_projeto($slug, $rel) {
   if (!slug_valido($slug) || $rel === '' || strpos($rel, '..') !== false) return '';
+  $prim = pasta_do_projeto($slug);
+  if ($prim && is_file("$prim/$rel")) return "$prim/$rel";
   foreach ([PASTA_PROJETOS, PASTA_ARQUIVOS] as $base) {
     if ($base === '') continue;
     $f = "$base/$slug/$rel";
@@ -323,14 +335,19 @@ function todos_os_projetos() {
   static $lista = null;
   if ($lista !== null) return $lista;
   $lista = [];
-  foreach (glob(PASTA_PROJETOS . '/*/projeto.json') ?: [] as $arq) {
-    $slug = basename(dirname($arq));
-    if (!slug_valido($slug)) continue;
-    $info = json_decode(file_get_contents($arq), true) ?: [];
-    $info['slug'] = $slug;
-    $lista[] = $info;
+  // Projetos do GitHub (pasta principal) primeiro; os que ainda não migraram vêm da pasta de arquivos do servidor.
+  foreach ([PASTA_PROJETOS, PASTA_ARQUIVOS] as $raiz) {
+    if ($raiz === '') continue;
+    foreach (glob($raiz . '/*/projeto.json') ?: [] as $arq) {
+      $slug = basename(dirname($arq));
+      if (!slug_valido($slug) || isset($lista[$slug])) continue;
+      $info = json_decode(file_get_contents($arq), true) ?: [];
+      $info['slug'] = $slug;
+      $lista[$slug] = $info;
+    }
   }
-  return $lista;
+  ksort($lista);
+  return array_values($lista);
 }
 
 function projetos_do_usuario($u) {
@@ -340,13 +357,13 @@ function projetos_do_usuario($u) {
 }
 
 function pode_ver($u, $slug) {
-  if (!$u || !slug_valido($slug) || !is_file(PASTA_PROJETOS . "/$slug/projeto.json")) return false;
+  if (!$u || !slug_valido($slug) || !pasta_do_projeto($slug)) return false;
   return eh_mv($u) || isset($u['acessos'][$slug]);
 }
 
 function projeto_info($slug) {
   static $cache = [];
-  if (!isset($cache[$slug])) $cache[$slug] = json_decode(@file_get_contents(PASTA_PROJETOS . "/$slug/projeto.json"), true) ?: [];
+  if (!isset($cache[$slug])) { $d = pasta_do_projeto($slug); $cache[$slug] = $d ? (json_decode(@file_get_contents("$d/projeto.json"), true) ?: []) : []; }
   return $cache[$slug];
 }
 
@@ -366,8 +383,9 @@ function hoje_projeto($slug) { $d = new DateTime('now', new DateTimeZone(fuso_pr
 function filtro_arquivados() { return ' AND id NOT IN (SELECT revisao_id FROM portal_arquivados)'; }
 
 function posts_do_projeto($slug) {
-  $arq = PASTA_PROJETOS . "/$slug/data.json";
-  $posts = is_file($arq) ? (json_decode(file_get_contents($arq), true) ?: []) : [];
+  $d = pasta_do_projeto($slug);
+  $arq = $d ? "$d/data.json" : '';
+  $posts = $arq && is_file($arq) ? (json_decode(file_get_contents($arq), true) ?: []) : [];
   // Data de postagem alterada pela MV (campo 'data', a mais recente vale; vazia volta à original).
   $mud = [];
   try {

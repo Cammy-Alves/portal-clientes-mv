@@ -11,6 +11,9 @@ return [
 
   // NOVO · enquanto o portal novo roda em paralelo em /clientes-novo, ele lê os projetos da pasta do portal atual:
   'pasta_projetos' => __DIR__ . '/../clientes/projetos',
+  // Depois da troca, apague a linha acima e use esta: clientes no GitHub saem do GitHub;
+  // os outros, a mídia e as páginas de leads continuam saindo da pasta antiga.
+  // 'pasta_arquivos' => __DIR__ . '/../clientes-antigo/projetos',
 
   // NOVO · opcionais
   'fuso' => 'America/Sao_Paulo',          // fuso padrão; o UNNIO usa "fuso": "America/Manaus" no projeto.json

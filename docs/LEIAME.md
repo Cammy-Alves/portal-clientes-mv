@@ -51,10 +51,17 @@ No `projeto.json` da UNNIO (pasta `clientes/projetos/unnio/`):
 
 ## 7. Trocar (quando estiver tudo certo)
 1. Renomeie `clientes` para `clientes-antigo` e `clientes-novo` para `clientes`.
-2. No `config.php` da pasta nova, troque a linha de projetos para `'pasta_projetos' => __DIR__ . '/../clientes-antigo/projetos',`. Mais tarde, quando os projetos estiverem no GitHub, a linha sai.
+2. No `config.php` da pasta nova, **apague** a linha `'pasta_projetos' => ...` e ponha no lugar:
+   ```php
+   'pasta_arquivos' => __DIR__ . '/../clientes-antigo/projetos',
+   ```
+   A partir daí, os clientes que já estão no GitHub (pasta `projetos/` do repositório) saem do GitHub, e os que ainda não migraram continuam saindo da pasta antiga. Artes, vídeos e páginas de leads continuam na pasta antiga e aparecem normalmente.
 3. No GitHub, troque o segredo `FTP_PASTA` para a pasta `clientes`.
 4. Os clientes entram de novo uma vez (o login novo vale só para a pasta nova) e continuam com a mesma senha.
 5. Depois de alguns dias sem problema, apague a lista `usuarios` do `config.php`: as senhas em texto puro deixam de existir.
+
+## Clientes no GitHub
+Cada cliente migra quando a pasta dele entra em `projetos/<cliente>/` no repositório (sem `media` e sem páginas de leads). Depois de migrar, posts, planos e páginas desse cliente **só mudam pelo GitHub**: mexer no FTP da pasta antiga não muda mais nada no portal. Já está no GitHub: **SJL**.
 
 ## O que vem na fase 2
 Plano de mídia e relatórios com o visual novo, dashboards sem iframe, upload de artes e vídeos pelo próprio portal, os projetos dentro do GitHub (o Claude atualiza posts e páginas direto), e o envio de e-mail com uma conta dedicada.

@@ -32,7 +32,7 @@ if ($m['tipo'] === 'plano') {
 /* nomes antigos de variáveis continuam valendo para os planos já escritos */
 .cardx{background:#fff;border-radius:var(--raio);box-shadow:var(--sombra)}
 .eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ameixa)}
-.frame{display:block;width:100%;border:0;min-height:80vh;background:#fff;border-radius:var(--raio);box-shadow:var(--sombra)}
+.frame{display:block;width:100%;border:0;min-height:80vh;background:transparent}
 /* plano */
 .plano{margin-top:20px;padding:clamp(18px,3vw,36px)}
 .plano h1{margin:0 0 6px;font:900 clamp(26px,3.6vw,38px)/1.1 Poppins,sans-serif}.plano h1 span{color:var(--rosa)}
