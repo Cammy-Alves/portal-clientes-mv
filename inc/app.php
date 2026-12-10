@@ -655,6 +655,12 @@ function topo_mv_html($u, $atual, $hero = '', $classe = 'bg-w') {
 
 /** Topo de um projeto (cliente ou MV olhando o projeto). */
 /** Endereço do logo do cliente (campo "logo" do projeto.json, arquivo na pasta media/). Vazio se não houver. */
+/** Endereço de um relatório do Looker Studio (Data Studio) para embutir numa aba. Aceita o link normal ou o de incorporação. Vazio se não for desse serviço. */
+function url_embed($url) {
+  $url = trim((string)$url);
+  if (!preg_match('#^https://(lookerstudio|datastudio)\.google\.com/(?:u/\d+/)?(?:embed/)?reporting/([A-Za-z0-9_-]+)(/page/[A-Za-z0-9_-]+)?#', $url, $x)) return '';
+  return 'https://lookerstudio.google.com/embed/reporting/' . $x[2] . (isset($x[3]) ? $x[3] : '');
+}
 function logo_url($slug, $info = null) {
   if ($info === null) $info = projeto_info($slug);
   $f = isset($info['logo']) ? basename((string)$info['logo']) : '';

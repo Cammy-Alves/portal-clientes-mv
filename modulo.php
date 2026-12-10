@@ -38,6 +38,7 @@ if ($m['tipo'] === 'plano' || $comProposta) {
 .cardx{background:#fff;border-radius:var(--raio);box-shadow:var(--sombra)}
 .eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ameixa)}
 .frame{display:block;width:100%;border:0;min-height:80vh;background:transparent}
+.frame.externo{min-height:0;background:#fff;border-radius:var(--raio)}
 /* plano */
 .plano{margin-top:20px;padding:clamp(18px,3vw,36px)}
 .plano h1{margin:0 0 6px;font:900 clamp(26px,3.6vw,38px)/1.1 Poppins,sans-serif}.plano h1 span{color:var(--rosa)}
@@ -154,7 +155,14 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
 <div class="miolo" style="padding-top:28px">
 <?php if (!$pode && $m['tipo'] === 'plano'): ?><div class="aviso">Seu acesso a este projeto é de leitura: você vê o plano, e a aprovação fica com quem aprova pela sua empresa.</div><?php endif; ?>
 
-<?php if ($m['tipo'] === 'pagina'): ?>
+<?php if ($m['tipo'] === 'pagina' && !empty($m['embed'])): $emb = url_embed($m['embed']); $alt = isset($m['altura']) ? max(400, min(4000, (int)$m['altura'])) : 1100; ?>
+  <?php if ($emb): ?>
+  <iframe class="frame externo" title="<?= h(isset($m['titulo']) ? $m['titulo'] : 'Relatório') ?>" src="<?= h($emb) ?>" style="height:<?= $alt ?>px" allowfullscreen loading="lazy"></iframe>
+  <p class="dica" style="margin-top:10px">Relatório do Looker Studio. Para ver maior, use o botão de tela cheia no canto do relatório.</p>
+  <?php else: ?>
+  <div class="aviso erro">Este relatório não pôde ser aberto.<?= eh_mv($u) ? ' O link no projeto.json precisa ser de lookerstudio.google.com (Arquivo › Incorporar relatório).' : ' Avise a equipe da MV.' ?></div>
+  <?php endif; ?>
+<?php elseif ($m['tipo'] === 'pagina'): ?>
   <?php if ($comProposta): ?>
   <section class="aprov proposta" aria-labelledby="aprov-t">
     <div id="statusTopo" hidden></div><nav id="indice" hidden></nav>
