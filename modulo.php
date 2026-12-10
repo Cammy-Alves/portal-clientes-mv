@@ -155,9 +155,9 @@ mark.var{background:#FFF1DB;color:#7A4A00;border-radius:4px;padding:0 4px;font-w
 <div class="miolo" style="padding-top:28px">
 <?php if (!$pode && $m['tipo'] === 'plano'): ?><div class="aviso">Seu acesso a este projeto é de leitura: você vê o plano, e a aprovação fica com quem aprova pela sua empresa.</div><?php endif; ?>
 
-<?php if ($m['tipo'] === 'pagina' && !empty($m['embed'])): $emb = url_embed($m['embed']); $alt = isset($m['altura']) ? max(400, min(4000, (int)$m['altura'])) : 1100; ?>
+<?php if ($m['tipo'] === 'pagina' && !empty($m['embed'])): $emb = url_embed($m['embed']); $alt = isset($m['altura']) ? max(400, min(4000, (int)$m['altura'])) : 0; ?>
   <?php if ($emb): ?>
-  <iframe class="frame externo" title="<?= h(isset($m['titulo']) ? $m['titulo'] : 'Relatório') ?>" src="<?= h($emb) ?>" style="height:<?= $alt ?>px" allowfullscreen loading="lazy"></iframe>
+  <iframe class="frame externo" title="<?= h(isset($m['titulo']) ? $m['titulo'] : 'Relatório') ?>" src="<?= h($emb) ?>" style="<?= $alt ? 'height:' . $alt . 'px' : 'aspect-ratio:4/3' ?>" allowfullscreen loading="lazy" sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
   <p class="dica" style="margin-top:10px">Relatório do Looker Studio. Para ver maior, use o botão de tela cheia no canto do relatório.</p>
   <?php else: ?>
   <div class="aviso erro">Este relatório não pôde ser aberto.<?= eh_mv($u) ? ' O link no projeto.json precisa ser de lookerstudio.google.com (Arquivo › Incorporar relatório).' : ' Avise a equipe da MV.' ?></div>
