@@ -648,7 +648,7 @@ function menu_usuario_html($u) {
 
 /** Topo da área interna da MV (Hoje, Feedbacks, Usuários). */
 function topo_mv_html($u, $atual, $hero = '', $classe = 'bg-w') {
-  $itens = ['hoje' => ['./', 'Hoje'], 'feedbacks' => ['feedbacks.php', 'Feedbacks']];
+  $itens = ['hoje' => ['./', 'Hoje'], 'avisos' => ['aviso.php', 'Avisar clientes'], 'feedbacks' => ['feedbacks.php', 'Feedbacks']];
   if (eh_admin($u)) $itens['usuarios'] = ['usuarios.php', 'Usuários'];
   $h = '<header class="topo ' . h($classe) . '"><nav class="topo-nav" aria-label="Principal"><a class="marca" href="./"><img src="assets/logo-mv.png" alt="MV Marketing · início"></a><div class="abas">';
   foreach ($itens as $k => $it) $h .= '<a href="' . h($it[0]) . '"' . ($k === $atual ? ' aria-current="page"' : '') . '>' . h($it[1]) . '</a>';
@@ -673,8 +673,7 @@ function whatsapp_mv() {
   return [$txt, 'https://wa.me/' . (strpos($n, '55') === 0 ? $n : '55' . $n)];
 }
 function rodape_email() {
-  $w = whatsapp_mv();
-  return 'Qualquer dúvida, é só responder este e-mail' . ($w ? ' ou nos chamar no WhatsApp: ' . $w[0] . ' (' . $w[1] . ')' : '') . ".\n\nEquipe MV Marketing";
+  return "Qualquer dúvida, é só responder este e-mail ou nos chamar no WhatsApp.\n\nEquipe MV Marketing";
 }
 
 /** E-mail de boas-vindas. $link: link para criar a senha (convite); sem link, a pessoa já tem senha. */
@@ -754,13 +753,13 @@ function topo_html($u, $p, $info, $atual, $badges = [], $hero = '', $classe = ''
   if (eh_mv($u)) $h .= '<a class="voltar" href="./" title="Voltar ao Hoje da MV">←<span class="sr"> Voltar ao Hoje</span></a>';
   elseif (count(projetos_do_usuario($u)) > 1) $h .= '<a class="voltar" href="./?todos=1" title="Ver meus projetos">←<span class="sr"> Meus projetos</span></a>';
   $lg = logo_url($p, $info);
-  $h .= ($lg ? '<span class="cli-logo"><img src="' . h($lg) . '" alt="' . h($nome) . '"></span>' : '<span class="cli">' . h($nome) . '</span>') . '<span class="div" aria-hidden="true"></span><img src="assets/logo-mv.png" alt="com MV Marketing"></div><div class="abas">';
+  $h .= ($lg ? '<span class="cli-logo"><img src="' . h($lg) . '" alt="' . h($nome) . '"></span>' : '<span class="cli">' . h($nome) . '</span>') . (empty($info['autoaprovacao']) ? '<span class="div" aria-hidden="true"></span><img src="assets/logo-mv.png" alt="com MV Marketing">' : '') . '</div><div class="abas">';
   foreach (modulos_do_projeto($p, $u) as $m) {
     $n = !empty($badges[$m['id']]) ? (int)$badges[$m['id']] : 0;
     $b = $n ? ' <span class="badge"><span class="sr">, </span>' . $n . '<span class="sr"> ' . ($n > 1 ? 'esperando' : 'esperando') . '</span></span>' : '';
     $h .= '<a href="' . h(url_modulo($p, $m)) . '"' . ($m['id'] === $atual ? ' aria-current="page"' : '') . '>' . h(isset($m['titulo']) ? $m['titulo'] : $m['id']) . $b . '</a>';
   }
-  if (eh_mv($u)) $h .= '<a href="arquivos.php?p=' . h(rawurlencode($p)) . '" class="so-mv"' . ($atual === 'arquivos' ? ' aria-current="page"' : '') . '>Arquivos</a><a href="feedbacks.php?p=' . h(rawurlencode($p)) . '" class="so-mv">Feedbacks</a><a href="aviso.php?p=' . h(rawurlencode($p)) . '" class="so-mv"' . ($atual === 'aviso' ? ' aria-current="page"' : '') . '>Avisar o cliente</a>';
+  if (eh_mv($u)) $h .= '<a href="arquivos.php?p=' . h(rawurlencode($p)) . '" class="so-mv"' . ($atual === 'arquivos' ? ' aria-current="page"' : '') . '>Arquivos</a><a href="feedbacks.php?p=' . h(rawurlencode($p)) . '" class="so-mv">Feedbacks</a>';
   $h .= '</div>' . menu_usuario_html($u) . '</nav>' . ($hero ? '<div class="hero">' . $hero . '</div>' : '') . '</header>';
   return $h;
 }

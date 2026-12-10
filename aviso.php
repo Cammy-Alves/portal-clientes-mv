@@ -7,6 +7,26 @@ $u = usuario_atual();
 if (!$u) { header('Location: ./'); exit; }
 if (!eh_mv($u)) pagina_erro(403, 'Só a equipe da MV envia avisos.');
 $p = isset($_GET['p']) ? (string)$_GET['p'] : '';
+if ($p === '') {
+  // Sem cliente escolhido: lista os clientes com o que há de novo para cada um.
+  $lista = [];
+  foreach (todos_os_projetos() as $pr) {
+    $s = $pr['slug']; $pi = projeto_info($s); if (!empty($pi['autoaprovacao'])) continue;
+    $ua = ultimo_aviso($s); $nv = array_values(array_filter(novidades_do_projeto($s), function ($x) { return $x['novo']; }));
+    $lista[] = ['slug' => $s, 'nome' => isset($pi['nome']) ? $pi['nome'] : $s, 'ult' => $ua, 'nv' => $nv, 'n' => count(clientes_do_projeto($s))];
+  }
+  $hero = '<p class="sobre">Só a MV vê esta página</p><h1>Avisar clientes</h1><p class="lead">Escolha o cliente. A Central MV monta o e-mail com o que há de novo para ele.</p>';
+  ?><!DOCTYPE html><html lang="pt-BR"><head><?= cabeca_html('Avisar clientes | ' . NOME_PORTAL) ?>
+  <style>.lc{list-style:none;margin:0;padding:0;border-top:1px solid var(--linha)}.lc>li{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:20px 4px;border-bottom:1px solid var(--linha)}.lc .q{flex:1 1 360px}.lc b{font-size:20px}.lc ul{margin:6px 0 0;padding-left:20px;color:var(--texto2)}</style></head><body>
+  <?= topo_mv_html($u, 'avisos', $hero) ?>
+  <main class="miolo"><ul class="lc">
+  <?php foreach ($lista as $c): ?><li><div class="q"><b><?= h($c['nome']) ?></b>
+    <p class="suave" style="margin:2px 0 0"><?= $c['ult'] ? 'Último aviso: ' . h(data_local($c['ult']['enviado_em'], fuso_projeto($c['slug']), 'd/m')) : 'Nenhum aviso enviado ainda' ?> · <?= $c['n'] ? $c['n'] . ($c['n'] > 1 ? ' pessoas do cliente' : ' pessoa do cliente') : 'ninguém do cliente cadastrado' ?></p>
+    <?php if ($c['nv']): ?><ul><?php foreach ($c['nv'] as $x): ?><li><?= h($x['texto']) ?></li><?php endforeach; ?></ul><?php else: ?><p class="suave" style="margin:6px 0 0">Nada novo desde o último aviso.</p><?php endif; ?></div>
+    <a class="btn <?= $c['nv'] ? 'prim' : '' ?>" href="aviso.php?p=<?= h(rawurlencode($c['slug'])) ?>">Montar o aviso</a></li><?php endforeach; ?>
+  </ul></main><?= rodape_html('MV Marketing', '') ?></body></html><?php
+  exit;
+}
 if (!pode_ver($u, $p)) pagina_erro(404, 'Projeto não encontrado.');
 $info = projeto_info($p);
 $nome = isset($info['nome']) ? $info['nome'] : $p;
@@ -53,8 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $st = db()->prepare('SELECT * FROM portal_avisos WHERE projeto = ? ORDER BY id DESC LIMIT 6');
 $st->execute([$p]); $hist = $st->fetchAll(PDO::FETCH_ASSOC);
 $ult = $hist ? $hist[0] : null;
-$hero = '<p class="sobre">Só a MV vê esta página</p><h1>Avisar o cliente</h1><p class="lead">Um e-mail com o que há de novo para a ' . h($nome) . ' na Central MV. ' . ($ult ? 'Último aviso: ' . h(data_local($ult['enviado_em'], $fuso, 'd/m \à\s H:i')) . '.' : 'Nenhum aviso enviado ainda.') . '</p>';
-$w = whatsapp_mv();
+$hero = '<p class="sobre"><a href="aviso.php" style="color:inherit">← Todos os clientes</a></p><h1>Avisar ' . h($nome) . '</h1><p class="lead">Um e-mail com o que há de novo para a ' . h($nome) . ' na Central MV. ' . ($ult ? 'Último aviso: ' . h(data_local($ult['enviado_em'], $fuso, 'd/m \à\s H:i')) . '.' : 'Nenhum aviso enviado ainda.') . '</p>';
 ?><!DOCTYPE html>
 <html lang="pt-BR"><head><?= cabeca_html("Avisar o cliente | $nome · " . NOME_PORTAL) ?>
 <style>
@@ -70,7 +89,7 @@ $w = whatsapp_mv();
 .hist{list-style:none;margin:0;padding:0}.hist li{padding:12px 0;border-bottom:1px solid var(--linha);font-size:15px}.hist b{display:block}
 </style></head>
 <body>
-<?= topo_html($u, $p, $info, 'aviso', pendencias($p, estado_revisoes($p)), $hero) ?>
+<?= topo_mv_html($u, 'avisos', $hero) ?>
 <main class="miolo">
   <?php if ($msg): ?><div class="aviso <?= $msg[0] === 'ok' ? 'ok' : 'erro' ?>" role="status"><?= h($msg[1]) ?></div><?php endif; ?>
   <?php if (!smtp_configurado()): ?><div class="aviso erro">O envio de e-mail não está configurado (SMTP no config.php). Dá para montar o aviso, mas ele não vai sair.</div><?php endif; ?>
@@ -109,7 +128,7 @@ $w = whatsapp_mv();
 <?= rodape_html('MV Marketing · ' . $nome, isset($info['periodo']) ? $info['periodo'] : '') ?>
 <script>
 {
-const NOME=<?= js($nome) ?>,URL=<?= js($urlInicio) ?>,ZAP=<?= js($w ? ' ou nos chamar no WhatsApp: ' . $w[0] . ' (' . $w[1] . ')' : '') ?>;
+const NOME=<?= js($nome) ?>,URL=<?= js($urlInicio) ?>,ZAP=' ou nos chamar no WhatsApp';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let conf=false;
 function previa(){

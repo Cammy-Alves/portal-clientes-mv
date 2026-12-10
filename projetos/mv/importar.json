@@ -1,0 +1,124 @@
+{
+ "nome": "Artefato Aprovação vídeos Bete",
+ "linhas": [
+  {
+   "post": "v02",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-04T07:50:42Z"
+  },
+  {
+   "post": "v03",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-04T07:54:29Z"
+  },
+  {
+   "post": "v05",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-04T07:59:38Z"
+  },
+  {
+   "post": "v06",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-04T07:42:10Z"
+  },
+  {
+   "post": "v06",
+   "campo": "legenda",
+   "status": "aprovado",
+   "nota": "",
+   "at": "2026-12-04T07:42:11Z"
+  },
+  {
+   "post": "v09",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-04T07:44:11Z"
+  },
+  {
+   "post": "v09",
+   "campo": "legenda",
+   "status": "aprovado",
+   "nota": "",
+   "at": "2026-12-04T07:44:20Z"
+  },
+  {
+   "post": "v11",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-04T07:25:31Z"
+  },
+  {
+   "post": "v11",
+   "campo": "legenda",
+   "status": "aprovado",
+   "nota": "",
+   "at": "2026-12-04T07:25:32Z"
+  },
+  {
+   "post": "v13",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-04T07:23:10Z"
+  },
+  {
+   "post": "v13",
+   "campo": "legenda",
+   "status": "aprovado",
+   "nota": "",
+   "at": "2026-12-04T07:23:11Z"
+  },
+  {
+   "post": "v14",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-02T17:09:34Z"
+  },
+  {
+   "post": "v14",
+   "campo": "legenda",
+   "status": "aprovado",
+   "nota": "",
+   "at": "2026-12-02T17:09:28Z"
+  },
+  {
+   "post": "v15",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-11-30T18:19:13Z"
+  },
+  {
+   "post": "v15",
+   "campo": "legenda",
+   "status": "aprovado",
+   "nota": "",
+   "at": "2026-11-30T17:50:41Z"
+  },
+  {
+   "post": "v16",
+   "campo": "arte",
+   "status": "aprovado",
+   "nota": "Vídeo e capa aprovados no artefato anterior",
+   "at": "2026-12-03T16:54:52Z"
+  },
+  {
+   "post": "v16",
+   "campo": "legenda",
+   "status": "aprovado",
+   "nota": "",
+   "at": "2026-12-03T16:54:53Z"
+  }
+ ]
+}

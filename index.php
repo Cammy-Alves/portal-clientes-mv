@@ -81,6 +81,7 @@ foreach (todos_os_projetos() as $pr) {
   $mp = modulo_por_tipo($s, 'posts');
   $urlP = $mp ? url_modulo($s, $mp) : 'painel.php?p=' . rawurlencode($s);
   $c = ['cliente' => 0, 'mv' => 0, 'ok' => 0];
+  $quem = !empty($pr['autoaprovacao']) ? 'ninguém aprovou ainda' : 'o cliente não aprovou';
   $titulos = [];
   $prox = null;
   foreach ($posts as $r) {
@@ -88,7 +89,7 @@ foreach (todos_os_projetos() as $pr) {
     $k = status_post($r, $rev);
     $ate = dias_entre($hoje, $r['date']);
     $link = $urlP . '#' . rawurlencode($r['id']);
-    if ($k === 'aguardando') { $c['cliente']++; if ($ate <= 3 && $ate >= -7) $fila[] = [2, ($ate < 0 ? 'Passou da data e o cliente não aprovou' : ($ate === 0 ? 'Vai ao ar hoje e o cliente não aprovou' : ($ate === 1 ? 'Vai ao ar amanhã e o cliente não aprovou' : "Vai ao ar em $ate dias e o cliente não aprovou"))), "$nome · “{$r['title']}” · " . ddmm_iso($r['date']) . ($ate < 0 ? ' · cobre o cliente ou mude a data' : ''), $link, 'Abrir post', false]; }
+    if ($k === 'aguardando') { $c['cliente']++; if ($ate <= 3 && $ate >= -7) $fila[] = [2, ($ate < 0 ? "Passou da data e $quem" : ($ate === 0 ? "Vai ao ar hoje e $quem" : ($ate === 1 ? "Vai ao ar amanhã e $quem" : "Vai ao ar em $ate dias e $quem"))), "$nome · “{$r['title']}” · " . ddmm_iso($r['date']) . ($ate < 0 ? (empty($pr['autoaprovacao']) ? ' · cobre o cliente ou mude a data' : ' · aprove ou mude a data') : ''), $link, 'Abrir post', false]; }
     elseif ($k === 'interno') { $c['mv']++; $fila[] = [1, 'Revisão interna: “' . $r['title'] . '”', "$nome · post de " . ddmm_iso($r['date']) . ' · o cliente ainda não vê', $link, 'Revisar', true]; }
     elseif ($k === 'interno_ajuste') { $c['mv']++; $fila[] = [1, 'Ajuste interno pedido em “' . $r['title'] . '”', $nome . ' · ' . (isset($rev[$r['id']]['interno']['by']) ? 'pedido por ' . $rev[$r['id']]['interno']['by'] : ''), $link, 'Ver o pedido', true]; }
     elseif ($k === 'ajuste') { $c['mv']++; $totAjustes++; $fila[] = [1, 'Ajuste pedido em “' . $r['title'] . '”', "$nome · post de " . ddmm_iso($r['date']), $link, 'Ver o pedido', true]; }

@@ -208,10 +208,13 @@ $hero = '<p class="sobre">Só administradores</p><h1>Usuários</h1><p class="lea
       <p style="margin:0 0 8px"><b><?= $ed['senha_hash'] ? 'Esqueceu a senha?' : 'Ainda sem senha' ?></b> <span class="suave pequeno">Gere um link para a pessoa criar a senha ela mesma. A MV nunca vê a senha.</span></p>
       <?php if ($ed['email'] && smtp_configurado()): ?><label class="check"><input type="checkbox" name="enviar" value="1" checked> Enviar também para <?= h($ed['email']) ?></label><?php endif; ?>
       <button class="btn peq"><?= $ed['senha_hash'] ? 'Gerar link de nova senha' : 'Gerar link de convite' ?></button></form>
-    <?php if ($ed['senha_hash'] && $ed['papel'] === 'cliente' && $ed['email'] && smtp_configurado()): ?>
-    <form method="post" style="margin-top:16px"><?= csrf_campo() ?><input type="hidden" name="acao" value="boasvindas"><input type="hidden" name="id" value="<?= (int)$ed['id'] ?>">
-      <p style="margin:0 0 8px"><b>Apresentar a Central MV</b> <span class="suave pequeno">Manda para <?= h($ed['email']) ?> o e-mail de boas-vindas: o que tem na Central MV, o endereço e o usuário. A senha continua a mesma.</span></p>
-      <button class="btn peq">Enviar e-mail de boas-vindas</button></form>
+    <?php if ($ed['papel'] === 'cliente'): ?>
+    <form method="post" style="margin-top:20px"><?= csrf_campo() ?><input type="hidden" name="acao" value="boasvindas"><input type="hidden" name="id" value="<?= (int)$ed['id'] ?>">
+      <p style="margin:0 0 8px"><b>E-mail de boas-vindas</b> <span class="suave pequeno">Apresenta a Central MV: o que tem lá, o endereço e o usuário. A senha nunca vai no e-mail.</span></p>
+      <?php if (!$ed['senha_hash']): ?><p class="suave pequeno" style="margin:0">Esta pessoa ainda não tem senha: o link de convite acima já vai com as boas-vindas.</p>
+      <?php elseif (!filter_var(trim((string)$ed['email']), FILTER_VALIDATE_EMAIL)): ?><p class="suave pequeno" style="margin:0">Cadastre o e-mail desta pessoa no formulário acima para enviar.</p>
+      <?php elseif (!smtp_configurado()): ?><p class="suave pequeno" style="margin:0">O envio de e-mail não está configurado no config.php (SMTP).</p>
+      <?php else: ?><button class="btn peq">Enviar boas-vindas para <?= h(trim($ed['email'])) ?></button><?php endif; ?></form>
     <?php endif; ?>
     <?php if ((int)$ed['id'] !== $u['id']): ?>
     <form method="post" style="margin-top:16px"><?= csrf_campo() ?><input type="hidden" name="id" value="<?= (int)$ed['id'] ?>">

@@ -185,7 +185,8 @@ textarea.leg-ed{min-height:360px}
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
-const MV=<?= $mv ? 'true' : 'false' ?>,PODE=<?= $pode ? 'true' : 'false' ?>,FUSO=<?= js(fuso_projeto($p)) ?>,HOJE=<?= js(hoje_projeto($p)) ?>;
+// AUTO: projeto da própria MV; a equipe aprova como cliente (Posts mostra Aprovar / Pedir ajuste para a MV).
+const AUTO=<?= !empty($info['autoaprovacao']) ? 'true' : 'false' ?>,EQ=<?= $mv ? 'true' : 'false' ?>,MV=EQ&&!AUTO,PODE=<?= $pode ? 'true' : 'false' ?>,FUSO=<?= js(fuso_projeto($p)) ?>,HOJE=<?= js(hoje_projeto($p)) ?>;
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DIAS={seg:'segunda',ter:'terça',qua:'quarta',qui:'quinta',sex:'sexta',sab:'sábado','sáb':'sábado',dom:'domingo'};
 const RODAPE=<?= js(isset($info['rodape']) ? (string)$info['rodape'] : '') ?>,RODAPE_EXC=<?= js(isset($info['rodape_excecoes']) ? $info['rodape_excecoes'] : []) ?>;
@@ -202,7 +203,7 @@ const ps=(id,k)=>part(id,k).s||'pendente';
 const o_peca=r=>r.kind==='video'?'o vídeo':'a arte', no_peca=r=>r.kind==='video'?'No vídeo':'Na arte';
 const interno=r=>part(r.id,'interno').s||(r.interno?'revisao':'liberado');
 function status(r){const pub=ps(r.id,'publicacao');if(pub==='publicado')return'publicado';if(!r.media)return'producao';
-  const it=interno(r);if(it!=='liberado')return MV?(it==='ajuste'?'interno_ajuste':'interno'):'producao';
+  const it=interno(r);if(it!=='liberado')return EQ?(it==='ajuste'?'interno_ajuste':'interno'):'producao';
   const a=ps(r.id,'arte'),l=ps(r.id,'legenda');if(a==='ajuste'||l==='ajuste')return'ajuste';
   if(a==='aprovado'&&l==='aprovado')return pub==='programado'?'programado':'aprovado';return'aguardando'}
 const LBL={aguardando:MV?'Com o cliente':'Esperando você',ajuste:MV?'Ajuste pedido':'Em ajuste pela MV',aprovado:'Aprovado',programado:'Programado',publicado:'Publicado',producao:'Em produção',interno:'Revisão interna',interno_ajuste:'Ajuste interno'};
@@ -267,7 +268,7 @@ function decisaoHTML(r,k){
     <div class="acoes" style="margin-top:12px"><button class="btn prim" data-a="enviar">Enviar pedido de ajuste</button><button class="btn" data-a="cancelar">Cancelar</button></div></div>`;
   if(k==='aguardando')return ask;
   return `<div class="decisao"><div class="acoes"><button class="btn link" data-a="reabrir">Mudar minha resposta</button></div><div id="reaberto" hidden><div class="acoes"><button class="btn ok" data-a="aprovar">Aprovar post</button><button class="btn" data-a="pedir">Pedir ajuste</button></div></div>${ask}</div>`}
-function mvHTML(r,k){if(!MV)return'';const pub=part(r.id,'publicacao');const s=pub.s||'nao';const t=capOf(r)||'';
+function mvHTML(r,k){if(!EQ)return'';const pub=part(r.id,'publicacao');const s=pub.s||'nao';const t=capOf(r)||'';
   const aviso=RODAPE&&t.trim()&&!t.includes(RODAPE)&&!RODAPE_EXC.includes(r.id)?' · falta o aviso: '+esc(RODAPE):'';
   const ajustes=['arte','legenda'].filter(x=>ps(r.id,x)==='ajuste');
   return `<div class="caixa-mv"><h4>Área da MV · o cliente não vê</h4>
@@ -312,7 +313,7 @@ function renderAgenda(){iniMes();const {y,m}=mesVis;$('#mes-titulo').textContent
   const tot=Math.ceil((prim+nd)/7)*7;
   for(let c=0;c<tot;c++){const d=c-prim+1;if(d<1||d>nd){h+='<div class="dia fora" aria-hidden="true"></div>';continue}
     const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const lst=porDia[d]||[];
-    h+=`<div class="dia${iso===HOJE?' hoje':''}${lst.length?'':' vazio-m'}" data-iso="${iso}"><span class="num">${d}<span class="sr"> de ${MES[m]}</span></span>${lst.map(i=>{const r=DATA[i],k=status(r);return `<button class="chip ${k}" data-abrir="${i}"${MV&&k!=='publicado'?` draggable="true" data-id="${esc(r.id)}"`:''}>${esc(r.title)}<small>${LBL[k]}</small></button>`}).join('')}</div>`}
+    h+=`<div class="dia${iso===HOJE?' hoje':''}${lst.length?'':' vazio-m'}" data-iso="${iso}"><span class="num">${d}<span class="sr"> de ${MES[m]}</span></span>${lst.map(i=>{const r=DATA[i],k=status(r);return `<button class="chip ${k}" data-abrir="${i}"${EQ&&k!=='publicado'?` draggable="true" data-id="${esc(r.id)}"`:''}>${esc(r.title)}<small>${LBL[k]}</small></button>`}).join('')}</div>`}
   $('#cal').innerHTML=h+'</div>'}
 function trocarVisao(v){visao=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#v-lista').hidden=v!=='lista';$('#v-agenda').hidden=v!=='agenda';
   try{const u=new URL(location.href);if(v==='agenda')u.searchParams.set('v','agenda');else u.searchParams.delete('v');history.replaceState(null,'',u)}catch(e){}
