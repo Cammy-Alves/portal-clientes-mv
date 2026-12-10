@@ -16,10 +16,10 @@ $nome = isset($info['nome']) ? $info['nome'] : $p;
 $pode = pode_aprovar($u, $p);
 $plano = null; $fragmento = '';
 if ($m['tipo'] === 'plano') {
-  $arq = PASTA_PROJETOS . "/$p/" . basename(isset($m['dados']) ? $m['dados'] : '');
-  $plano = is_file($arq) ? (json_decode(file_get_contents($arq), true) ?: []) : [];
-  $frag = PASTA_PROJETOS . "/$p/" . basename(isset($plano['conteudo']) ? $plano['conteudo'] : '');
-  $fragmento = is_file($frag) ? file_get_contents($frag) : '<p>Plano ainda não publicado.</p>';
+  $arq = arquivo_projeto($p, basename(isset($m['dados']) ? $m['dados'] : ''));
+  $plano = $arq ? (json_decode(file_get_contents($arq), true) ?: []) : [];
+  $frag = arquivo_projeto($p, basename(isset($plano['conteudo']) ? $plano['conteudo'] : ''));
+  $fragmento = $frag ? file_get_contents($frag) : '<p>Plano ainda não publicado.</p>';
   // links internos para outras abas: {{aba:id}}
   $fragmento = preg_replace_callback('/\{\{aba:([a-z0-9-]+)\}\}/', function ($x) use ($p) { $mm = modulo_do_projeto($p, $x[1]); return $mm ? h(url_modulo($p, $mm)) : '#'; }, $fragmento);
 }

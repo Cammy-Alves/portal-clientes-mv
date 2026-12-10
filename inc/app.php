@@ -34,6 +34,32 @@ function pasta_projetos() {
 }
 define('PASTA_PROJETOS', pasta_projetos());
 
+/**
+ * Pasta de arquivos que ficam só no servidor (mídia, páginas com dados pessoais).
+ * Quando os projetos passam a vir do GitHub, aponte 'pasta_arquivos' para a pasta de projetos antiga:
+ * o que não estiver na pasta principal é procurado lá.
+ */
+function pasta_arquivos() {
+  $c = cfg();
+  if (empty($c['pasta_arquivos'])) return '';
+  $p = (string)$c['pasta_arquivos'];
+  if ($p[0] !== '/' && !preg_match('#^[A-Za-z]:[\\\\/]#', $p)) $p = RAIZ . '/' . $p;
+  $r = realpath($p);
+  return ($r && is_dir($r) && $r !== realpath(PASTA_PROJETOS)) ? $r : '';
+}
+define('PASTA_ARQUIVOS', pasta_arquivos());
+
+/** Caminho de um arquivo do projeto: primeiro na pasta principal, depois na pasta de arquivos do servidor. */
+function arquivo_projeto($slug, $rel) {
+  if (!slug_valido($slug) || $rel === '' || strpos($rel, '..') !== false) return '';
+  foreach ([PASTA_PROJETOS, PASTA_ARQUIVOS] as $base) {
+    if ($base === '') continue;
+    $f = "$base/$slug/$rel";
+    if (is_file($f)) return $f;
+  }
+  return '';
+}
+
 /* Cabeçalhos de segurança em todas as páginas */
 if (!headers_sent()) {
   header('X-Content-Type-Options: nosniff');
@@ -528,15 +554,15 @@ function itens_plano($slug) {
   $itens = [];
   foreach (modulos_do_projeto($slug) as $m) {
     if ($m['tipo'] !== 'plano' || empty($m['dados'])) continue;
-    $arq = PASTA_PROJETOS . "/$slug/" . basename($m['dados']);
-    $d = is_file($arq) ? (json_decode(file_get_contents($arq), true) ?: []) : [];
+    $arq = arquivo_projeto($slug, basename($m['dados']));
+    $d = $arq ? (json_decode(file_get_contents($arq), true) ?: []) : [];
     $rot = !empty($d['rotulo']) ? (string)$d['rotulo'] : 'Plano de mídia';
     foreach (isset($d['aprovacao']) ? $d['aprovacao'] : [] as $it) {
       $it['modulo'] = $m['id'];
       if (empty($it['rotulo'])) $it['rotulo'] = $rot;
       // sem_valor: aprova sem informar valor (estratégias, textos). Pode vir no item ou no arquivo todo.
       $it['sem_valor'] = !empty($it['sem_valor']) || !empty($d['sem_valor']);
-      $it['_arquivo_mtime'] = is_file($arq) ? filemtime($arq) : 0;
+      $it['_arquivo_mtime'] = $arq ? filemtime($arq) : 0;
       $itens[] = $it;
     }
   }
@@ -594,7 +620,7 @@ function topo_html($u, $p, $info, $atual, $badges = [], $hero = '', $classe = ''
     $b = $n ? ' <span class="badge"><span class="sr">, </span>' . $n . '<span class="sr"> ' . ($n > 1 ? 'esperando' : 'esperando') . '</span></span>' : '';
     $h .= '<a href="' . h(url_modulo($p, $m)) . '"' . ($m['id'] === $atual ? ' aria-current="page"' : '') . '>' . h(isset($m['titulo']) ? $m['titulo'] : $m['id']) . $b . '</a>';
   }
-  if (eh_mv($u)) $h .= '<a href="feedbacks.php?p=' . h(rawurlencode($p)) . '" class="so-mv">Feedbacks</a>';
+  if (eh_mv($u)) $h .= '<a href="arquivos.php?p=' . h(rawurlencode($p)) . '" class="so-mv"' . ($atual === 'arquivos' ? ' aria-current="page"' : '') . '>Arquivos</a><a href="feedbacks.php?p=' . h(rawurlencode($p)) . '" class="so-mv">Feedbacks</a>';
   $h .= '</div>' . menu_usuario_html($u) . '</nav>' . ($hero ? '<div class="hero">' . $hero . '</div>' : '') . '</header>';
   return $h;
 }
@@ -620,8 +646,7 @@ function ddmm_iso($iso) { return preg_match('/^\d{4}-(\d{2})-(\d{2})/', (string)
 
 function arquivo_pagina($slug, $m) {
   if (empty($m['arquivo'])) return '';
-  $arq = PASTA_PROJETOS . "/$slug/paginas/" . basename($m['arquivo']);
-  return is_file($arq) ? $arq : '';
+  return arquivo_projeto($slug, 'paginas/' . basename($m['arquivo']));
 }
 
 function resumo_do_modulo($slug, $m) {

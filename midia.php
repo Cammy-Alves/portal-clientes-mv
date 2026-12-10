@@ -9,9 +9,14 @@ $p = isset($_GET['p']) ? (string)$_GET['p'] : '';
 if (!pode_ver($u, $p)) { http_response_code(404); exit; }
 $f = preg_replace('#^media/#', '', str_replace('\\', '/', isset($_GET['f']) ? (string)$_GET['f'] : ''));
 if ($f === '' || strpos($f, '..') !== false || !preg_match('#^[A-Za-z0-9._ /()-]+$#', $f)) { http_response_code(400); exit; }
-$base = realpath(PASTA_PROJETOS . "/$p/media");
-$arq = $base ? realpath("$base/$f") : false;
-if (!$arq || strpos($arq, $base . DIRECTORY_SEPARATOR) !== 0 || !is_file($arq)) { http_response_code(404); exit; }
+$arq = false;
+foreach ([PASTA_PROJETOS, PASTA_ARQUIVOS] as $raiz) {
+  if ($raiz === '') continue;
+  $base = realpath("$raiz/$p/media");
+  $x = $base ? realpath("$base/$f") : false;
+  if ($x && strpos($x, $base . DIRECTORY_SEPARATOR) === 0 && is_file($x)) { $arq = $x; break; }
+}
+if (!$arq) { http_response_code(404); exit; }
 $tipos = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'svg' => 'image/svg+xml',
   'mp4' => 'video/mp4', 'mov' => 'video/quicktime', 'webm' => 'video/webm', 'pdf' => 'application/pdf'];
 $ext = strtolower(pathinfo($arq, PATHINFO_EXTENSION));

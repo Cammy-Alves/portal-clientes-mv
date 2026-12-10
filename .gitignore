@@ -12,3 +12,4 @@ projetos/*/cv_index.json
 projetos/*/meta.json
 # testes locais
 tests/tmp/
+projetos/*/_lixeira/
