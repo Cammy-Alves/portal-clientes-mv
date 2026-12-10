@@ -2,7 +2,7 @@
    Só corrige o que contraria a identidade e a leitura do público 50+; não mexe nos gráficos. */
 html{-webkit-text-size-adjust:100%}
 /* texto em degradê vira rosa sólido (degradê coral fica com contraste baixo) */
-.grad,.strip .v,.learn .ev b,.invest-top>div:first-child .iv{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#E90649!important;color:#E90649!important}
+.grad,h1 span,.strip .v,.learn .ev b,.invest-top>div:first-child .iv{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#E90649!important;color:#E90649!important}
 /* letras miúdas: mínimo de 13px */
 .note,.sub,.credit,.foot,.legend,.s,.ks,.il,.mk-l,.l,.df,.frate{font-size:max(13px,1em)!important}
 /* o portal já mostra a página dentro de um cartão: tira a sombra dupla */

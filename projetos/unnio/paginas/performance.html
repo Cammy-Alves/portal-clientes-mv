@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Performance de mídia · UNNIO Vieiralves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#E90649;--coral:#FC6D5A;--rosa:#FF9494;--plum:#572960;--ink:#1A002D;--soft:#6B5F73;--line:#ECE6EE;--panel:#FAF8FB;--tint:#FFF4F6;
+--grad:linear-gradient(90deg,#FC6D5A 0%,#E90649 100%);--gradv:linear-gradient(0deg,#E90649,#FC6D5A);
+--ok:#1E9E73;--okbg:#E3F5EC;--bad:#C8102E;--badbg:#FDE7EA;--warn:#B86E00;--warnbg:#FFF1DB}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:15px/1.55 Poppins,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(12px,2.4vw,28px);display:flex;flex-direction:column;gap:30px}
+.card{background:#fff;border-radius:20px;box-shadow:0 1px 0 #EEE8F0,0 10px 40px rgba(26,0,45,.05);padding:clamp(16px,2.4vw,28px)}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--plum);margin-bottom:8px}
+.eyebrow::before{content:"";width:22px;height:4px;border-radius:2px;background:var(--grad)}
+h1{margin:0;font:900 clamp(26px,3.6vw,40px)/1.1 Poppins,sans-serif;letter-spacing:-.01em}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--tint);color:var(--plum)}
+.lead{color:var(--soft);margin:10px 0 0;max-width:80ch}
+h2{font:700 21px/1.2 Poppins,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--gradv)}
+.q{color:var(--soft);font-size:13px;margin:0 0 16px 16px}
+h3{font-size:15px;font-weight:700;margin:0}
+.note{color:var(--soft);font-size:12.5px;margin:4px 0 14px}
+.foot{font-size:12.5px;color:var(--soft);margin:12px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:14px}
+.tile{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
+.tile .k{font-size:13px;font-weight:600;color:var(--soft)}
+.tile .v{font-size:30px;font-weight:700;margin:6px 0 4px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .p{font-size:12.5px;color:var(--soft)}
+.tile .s{display:inline-block;font-size:11.5px;font-weight:700;margin-top:10px;padding:3px 10px;border-radius:999px}
+.s.ok{background:var(--okbg);color:var(--ok)}.s.bad{background:var(--badbg);color:var(--bad)}
+.prog{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--grad)}
+.fun{max-width:760px;margin:0 auto}
+.fun .st{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:18px}
+.fun .shape{height:64px;display:flex;justify-content:center}.fun .shape div{height:100%}
+.fun .nm{font-size:13px;font-weight:600;color:var(--soft)}.fun .vl{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}.fun .ct{font-size:12px;color:var(--soft)}
+.fun .gap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;padding:6px 0}.fun .gap span{text-align:center;font-size:12.5px;color:var(--soft)}
+.isok{color:var(--ok)}.isbad{color:var(--bad)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:12px;color:var(--soft);padding:10px;border-bottom:2px solid var(--line);white-space:nowrap;vertical-align:bottom}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;white-space:nowrap}
+tr.lv-campanha td{font-weight:700;background:var(--tint)}tr.lv-campanha td:first-child{border-left:4px solid var(--pink)}
+tr.lv-conjunto td{background:#F6F3F7}tr.lv-conjunto td:first-child{padding-left:24px;font-weight:600;border-left:4px solid #CFC4D3}
+tr.lv-anuncio td:first-child{padding-left:42px;color:var(--plum);border-left:4px solid transparent}
+tr.tf{cursor:pointer}tr.tf:hover td{filter:brightness(.97)}tr.tf:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
+.car{display:inline-block;width:1.1em;color:var(--pink);font-weight:700}
+.seg{display:block;color:var(--soft);font-weight:400;font-size:11.5px;margin-top:2px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700}.pill.good{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:0 0 12px}
+tr.parcial td{font-style:italic;color:var(--plum)}tr.total td{font-weight:700;border-top:2px solid #CFC4D3}
+.var{display:block;font-size:11px;color:var(--soft);margin-top:2px;font-style:normal;font-weight:400}.var.up{color:var(--ok)}.var.down{color:var(--bad)}
+.cris{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cri h4{margin:0 0 8px;font-size:14px}.cri .l{padding:8px 0;border-top:1px solid var(--line);display:grid;gap:2px}
+.cri .l .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}.cri .l.mais_leads .k{color:var(--ok)}.cri .l.mais_caro .k,.cri .l.sem_lead .k{color:var(--bad)}
+.leitura p{margin:0 0 10px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:14px}
+.hb{display:flex;flex-direction:column;gap:10px}
+.hb .r{display:grid;grid-template-columns:minmax(7rem,42%) 1fr auto;align-items:center;gap:10px;font-size:12.5px}
+.hb .r i{display:block;height:12px;border-radius:6px;background:var(--grad);min-width:3px}.hb .r i.mut{background:#DCD2DF}
+.hb .r b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;overflow-x:auto;padding-top:8px}
+.cols .c{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:11px}
+.cols .c .stk{width:100%;max-width:26px;display:flex;flex-direction:column-reverse}.cols .c .stk i{display:block}
+.cols .c .stk i:last-child{border-radius:5px 5px 0 0}.cols .c span{color:var(--soft);font-size:10.5px}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--soft);margin:6px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.rod{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);padding:6px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div class="eyebrow">Performance de mídia</div>
+    <h1>Meta Ads do <span class="grad">UNNIO Vieiralves</span></h1>
+    <p class="lead">Resultados das campanhas de 26/10 até 10/12/2026: investimento, leads, criativos e o andamento comercial de quem deixou o contato.</p>
+    <div class="chips"><span class="chip" id="periodo"></span><span class="chip">Retrato de 10/12/2026</span><span class="chip" id="crmchip"></span></div>
+  </header>
+
+  <section class="card" id="resultados">
+    <h2>Resultados do período</h2><p class="q">Os principais números da campanha, comparados com o planejado.</p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card" id="funil">
+    <h2>Do anúncio ao lead</h2><p class="q">De todas as pessoas que viram os anúncios, quantas clicaram e quantas deixaram o contato.</p>
+    <div class="fun" id="fun"></div>
+  </section>
+
+  <section class="card" id="campanhas">
+    <h2>Campanhas e anúncios</h2><p class="q">Como cada campanha, público e anúncio performou. Toque na campanha para ver os públicos, e no público para ver os anúncios.</p>
+    <div class="legend"><span><span class="pill good">verde</span> no planejado ou acima</span><span><span class="pill bad">vermelho</span> abaixo do planejado</span><span>Sem cor no custo por lead e na conversão: menos de 3 leads</span><span>Conversão: cliques que viraram lead</span></div>
+    <div class="scroll"><table><thead><tr><th>Campanha › público › anúncio</th><th class="n">Investido</th><th class="n">Impressões</th><th class="n">Custo por mil</th><th class="n">Taxa de cliques</th><th class="n">Leads</th><th class="n">Custo por lead</th><th class="n">Conversão</th></tr></thead><tbody id="hier"></tbody></table></div>
+  </section>
+
+  <section class="card" id="semanal">
+    <h2>Semana a semana</h2><p class="q">Cada semana vai de segunda a domingo. Abaixo de cada número, a variação contra a semana anterior.</p>
+    <div class="scroll"><table><thead><tr><th>Semana</th><th class="n">Investido</th><th class="n">Leads</th><th class="n">Leads por dia</th><th class="n">Custo por lead</th><th class="n">Taxa de cliques</th><th class="n">Conversão</th></tr></thead><tbody id="sem"></tbody></table></div>
+    <h3 style="margin-top:26px">Leads por campanha</h3><p class="note">De onde vieram os leads de cada semana.</p>
+    <div class="scroll" id="semcamp"></div>
+    <h3 style="margin-top:26px">Criativos da semana</h3><p class="note">Última semana fechada e semana em andamento. Custo por lead mais alto: só entre anúncios com 3 leads ou mais.</p>
+    <div class="cris" id="cris"></div>
+    <h3 style="margin-top:26px">Andamento comercial por semana de entrada</h3><p class="note">Pessoas agrupadas pela semana em que deixaram o contato, com a situação no CV CRM de <b class="crmdata"></b>. Sem corretor: novo lead, aguardando corretor ou só com a IA do CRM.</p>
+    <div class="scroll" id="semcrm"></div>
+  </section>
+
+  <section class="card leitura" id="leitura">
+    <h2>Leitura do período · 26/10 a 10/12</h2>
+    <p class="note">Texto da Agência MV Marketing, de 10/12/2026, com a situação no CV CRM de 10/12. Pessoas = cadastros sem repetição e sem teste; por isso o número é menor que o de leads do Meta.</p>
+    <p><b>Outubro (26 a 31/10): início.</b> R$ 3.131 investidos e 35 pessoas (33 de anúncio e 2 do perfil do Instagram). O formulário ainda era o V1, sem perguntas de interesse e objetivo. No CRM, 33 foram descartadas (94%) e 2 seguem em atendimento. Sem filtro no formulário, o volume veio pouco qualificado.</p>
+    <p><b>1 a 16/11: formulário com perguntas e remarketing.</b> Entraram o formulário V2, com perguntas de interesse e objetivo, e o remarketing com porta-vozes. Foram R$ 12.682 e 106 pessoas. O descarte ficou em 59% e 40 seguem em atendimento. Daqui saíram 2 apresentações realizadas, uma delas com proposta enviada.</p>
+    <p><b>17 a 26/11: campanha pausada.</b> Sem anúncios no ar, não entraram cadastros pagos. Na volta, a entrega do Meta precisou reaprender.</p>
+    <p><b>27/11 a 10/12: retomada.</b> R$ 7.454 e 69 pessoas em 14 dias (10/12 até a manhã), cerca de R$ 108 por pessoa. No CV CRM de 10/12, 55 pessoas estão em atendimento, 9 foram descartadas e só 4 seguem sem corretor (eram 15 em 07/12). Uma pessoa da retomada já recebeu proposta: entrou em 04/12, fez a apresentação em 07/12 e recebeu proposta de R$ 743 mil.</p>
+    <p><b>Leitura:</b> o custo por pessoa foi de R$ 89 em outubro, R$ 120 de 1 a 16/11 e R$ 108 na retomada. O descarte caiu de 94% em outubro para 59% em novembro; na retomada está em 13%, número que ainda vai mudar, porque esses contatos são recentes. As 3 pessoas com apresentação realizada, duas delas com proposta, vieram do mesmo anúncio de remarketing, o Reels 01 com a Moita. A fila sem corretor caiu de 15 para 4 em três dias.</p>
+  </section>
+
+
+  <section class="card" id="leads">
+    <h2>Perfil dos leads</h2><p class="q">Quem são as pessoas que deixaram o contato.</p>
+    <h3>Leads por dia</h3>
+    <div class="lg"><span><i style="background:var(--grad)"></i>Anúncios</span><span><i style="background:var(--rosa)"></i>Perfil do Instagram</span></div>
+    <div class="cols" id="dias"></div>
+    <div class="grid2" style="margin-top:20px" id="perfil"></div>
+  </section>
+
+  <div class="rod"><span>Fonte: Meta Ads (consulta de 10/12/2026) e cadastros recebidos pela página e pelos formulários do Meta, com a situação no CV CRM. Sem dados pessoais.</span><span>Desenvolvido por MV Marketing</span></div>
+</div>
+<script type="application/json" id="data">{"gerado": "2026-12-10", "hoje": "2026-12-10", "inicio": "2026-10-26", "crm_em": "2026-12-10", "tiles": [{"k": "Leads", "v": 215, "fmt": "int", "tipo": "progresso", "plano": 151.10175324675325, "ok": true, "p": "Esperado pelo investido: 151", "extra": "6,2 leads por dia, em média", "dif": 0.42288223253703205}, {"k": "Custo por lead", "v": 108.23102325581397, "fmt": "brl", "plano": 154, "ok": true, "p": "Planejado: R$ 154,00", "dif": -0.29720114768951966}, {"k": "Verba investida", "v": 23269.670000000002, "fmt": "brl", "tipo": "info", "p": "R$ 675 por dia, em média"}, {"k": "Taxa de cliques (CTR)", "v": 0.02512371248459071, "fmt": "pct", "plano": 0.015, "ok": true, "p": "Planejado: 1,5%", "extra": "Pessoas que clicaram no anúncio", "dif": 0.6749141656393807}], "funil": [{"etapa": "Impressões", "volume": 684652, "taxa": null, "plano": null, "custo": 33.98758785485182, "rot": "Custo por mil"}, {"etapa": "Cliques no anúncio", "volume": 17201, "taxa": 0.02512371248459071, "plano": 0.015, "custo": 1.3528091390035464, "rot": "Custo por clique"}, {"etapa": "Leads", "volume": 215, "taxa": 0.012499273298064066, "plano": 0.0195, "custo": 108.23102325581397, "rot": "Custo por lead"}], "hier": [{"id": "120255402392880581", "nivel": "campanha", "nome": "CAMPANHA | LEADS | FORMULÁRIO/SITE", "sub": "Objetivo: Leads · pausada", "investimento": 11916.77, "impressoes": 110795, "cpm": 107.55692946432602, "ctr": 0.022392707252132316, "leads": 86, "cpl": 138.5670930232558, "conversao": 0.03466344216041919, "cliques": 2481}, {"id": "120255402392900581", "pai": "120255402392880581", "nivel": "conjunto", "nome": "PERFIL INVESTIDOR 50+", "sub": "Otimiza para: Conversões", "investimento": 11916.77, "impressoes": 110795, "cpm": 107.55692946432602, "ctr": 0.022392707252132316, "leads": 86, "cpl": 138.5670930232558, "conversao": 0.03466344216041919, "cliques": 2481}, {"id": "120255402392890581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "3 CRIATIVOS (midia relacionada)", "sub": "pausada", "investimento": 2556.53, "impressoes": 19703, "cpm": 129.75333705527078, "ctr": 0.013195960006090444, "leads": 16, "cpl": 159.783125, "conversao": 0.06153846153846154, "cliques": 260}, {"id": "120255406683950581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 02 | GRAUBEN", "sub": "campanha pausada", "investimento": 2301.36, "impressoes": 26699, "cpm": 86.19648675980373, "ctr": 0.029289486497621635, "leads": 27, "cpl": 85.23555555555556, "conversao": 0.034526854219948847, "cliques": 782}, {"id": "120255406536990581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 01 | GRAUBEN", "sub": "campanha pausada", "investimento": 1988.37, "impressoes": 15990, "cpm": 124.35084427767354, "ctr": 0.02263914946841776, "leads": 16, "cpl": 124.273125, "conversao": 0.04419889502762431, "cliques": 362}, {"id": "120255404168170581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 03 | BETE (9)", "sub": "pausada", "investimento": 1568.46, "impressoes": 12544, "cpm": 125.03667091836735, "ctr": 0.0234375, "leads": 8, "cpl": 196.0575, "conversao": 0.027210884353741496, "cliques": 294}, {"id": "120255485358090581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 04 | GRAUBEN", "sub": "pausada", "investimento": 1065.27, "impressoes": 11092, "cpm": 96.03948791922106, "ctr": 0.01694915254237288, "leads": 5, "cpl": 213.054, "conversao": 0.026595744680851064, "cliques": 188}, {"id": "120255485225830581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 05 | SERGIO FILHO", "sub": "pausada", "investimento": 971.79, "impressoes": 9110, "cpm": 106.67288693743139, "ctr": 0.018002195389681667, "leads": 5, "cpl": 194.358, "conversao": 0.03048780487804878, "cliques": 164}, {"id": "120255481153220581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 01 | FLAVIA (4)", "sub": "pausada", "investimento": 944.14, "impressoes": 11111, "cpm": 84.97344973449735, "ctr": 0.03366033660336604, "leads": 6, "cpl": 157.35666666666665, "conversao": 0.016042780748663103, "cliques": 374}, {"id": "120255545909690581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 03 | FLAVIA", "sub": "pausada", "investimento": 324.85, "impressoes": 2849, "cpm": 114.02246402246404, "ctr": 0.012285012285012284, "leads": 2, "cpl": 162.425, "conversao": 0.05714285714285714, "cliques": 35}, {"id": "120255483648610581", "pai": "120255402392900581", "avo": "120255402392880581", "nivel": "anuncio", "nome": "REELS 04 | SERGIO FILHO", "sub": "pausada", "investimento": 196, "impressoes": 1697, "cpm": 115.4979375368297, "ctr": 0.01296405421331762, "leads": 1, "cpl": 196.0, "conversao": 0.045454545454545456, "cliques": 22}, {"id": "120255387895350581", "nivel": "campanha", "nome": "CAMPANHA | REMARKETING | FORMULÁRIO", "sub": "Objetivo: Leads", "investimento": 8120.32, "impressoes": 84826, "cpm": 95.72913965057883, "ctr": 0.038573079008794475, "leads": 115, "cpl": 70.61147826086956, "conversao": 0.03514669926650367, "cliques": 3272}, {"id": "120255387895360581", "pai": "120255387895350581", "nivel": "conjunto", "nome": "REMARKETING", "sub": "Otimiza para: Leads", "investimento": 8120.32, "impressoes": 84826, "cpm": 95.72913965057883, "ctr": 0.038573079008794475, "leads": 115, "cpl": 70.61147826086956, "conversao": 0.03514669926650367, "cliques": 3272}, {"id": "120255508999770581", "pai": "120255387895360581", "avo": "120255387895350581", "nivel": "anuncio", "nome": "REELS 01 | MOITA", "sub": "pausada", "investimento": 3861.06, "impressoes": 42165, "cpm": 91.57025969405905, "ctr": 0.02305229455709712, "leads": 60, "cpl": 64.351, "conversao": 0.06172839506172839, "cliques": 972}, {"id": "120255387895370581", "pai": "120255387895360581", "avo": "120255387895350581", "nivel": "anuncio", "nome": "REELS 02 | BETE", "sub": null, "investimento": 2298.32, "impressoes": 22980, "cpm": 100.01392515230637, "ctr": 0.05491731940818103, "leads": 30, "cpl": 76.61066666666667, "conversao": 0.02377179080824089, "cliques": 1262}, {"id": "120255545964100581", "pai": "120255387895360581", "avo": "120255387895350581", "nivel": "anuncio", "nome": "REELS 02 | FLAVIA (5)", "sub": "pausada", "investimento": 859.61, "impressoes": 6062, "cpm": 141.80303530188058, "ctr": 0.047014186737050476, "leads": 13, "cpl": 66.12384615384616, "conversao": 0.0456140350877193, "cliques": 285}, {"id": "120255424314440581", "pai": "120255387895360581", "avo": "120255387895350581", "nivel": "anuncio", "nome": "REELS 03 | SERGIO FILHO", "sub": "pausada", "investimento": 554.71, "impressoes": 4147, "cpm": 133.76175548589342, "ctr": 0.04895104895104895, "leads": 4, "cpl": 138.6775, "conversao": 0.019704433497536946, "cliques": 203}, {"id": "120255404446160581", "pai": "120255387895360581", "avo": "120255387895350581", "nivel": "anuncio", "nome": "REELS | GEROARQUITETURA | FLAVIA", "sub": "pausada", "investimento": 546.62, "impressoes": 9472, "cpm": 57.70903716216216, "ctr": 0.0581714527027027, "leads": 8, "cpl": 68.3275, "conversao": 0.014519056261343012, "cliques": 551}, {"id": "120254872376650581", "nivel": "campanha", "nome": "CAMPANHA | TRÁFEGO | LANDING PAGE", "sub": "Objetivo: Tráfego · pausada", "investimento": 3212.5, "impressoes": 474265, "cpm": 6.773639210146227, "ctr": 0.02413207805762601, "leads": 7, "cpl": 458.92857142857144, "conversao": 0.0006116207951070336, "cliques": 11445}, {"id": "120254872376660581", "pai": "120254872376650581", "nivel": "conjunto", "nome": "50+ MERCADO IMOBILIÁRIO", "sub": "Otimiza para: Visualizações da página", "investimento": 2298.76, "impressoes": 282391, "cpm": 8.140344416075585, "ctr": 0.031038524598871776, "leads": 1, "cpl": 2298.76, "conversao": 0.00011409013120365089, "cliques": 8765}, {"id": "120255349406950581", "pai": "120254872376660581", "avo": "120254872376650581", "nivel": "anuncio", "nome": "FEED  ASSINATURA", "sub": "campanha pausada", "investimento": 943.91, "impressoes": 156141, "cpm": 6.045241160233378, "ctr": 0.02072485766070411, "leads": 1, "cpl": 943.91, "conversao": 0.00030902348578491963, "cliques": 3236}, {"id": "120255424249270581", "pai": "120254872376660581", "avo": "120254872376650581", "nivel": "anuncio", "nome": "REELS 05 | SERGIO FILHO", "sub": "campanha pausada", "investimento": 754.24, "impressoes": 52571, "cpm": 14.347073481577295, "ctr": 0.06326682010994655, "leads": 0, "cpl": null, "conversao": 0.0, "cliques": 3326}, {"id": "120255408737590581", "pai": "120254872376660581", "avo": "120254872376650581", "nivel": "anuncio", "nome": "REELS 01 | MOITA", "sub": "campanha pausada", "investimento": 304.33, "impressoes": 40627, "cpm": 7.4908312206168315, "ctr": 0.029217023161936643, "leads": 0, "cpl": null, "conversao": 0.0, "cliques": 1187}, {"id": "120255365719010581", "pai": "120254872376660581", "avo": "120254872376650581", "nivel": "anuncio", "nome": "REELS 01 | BETE", "sub": "campanha pausada", "investimento": 296.28, "impressoes": 33052, "cpm": 8.96405663802493, "ctr": 0.030739440881035942, "leads": 0, "cpl": null, "conversao": 0.0, "cliques": 1016}, {"id": "120255349854100581", "pai": "120254872376650581", "nivel": "conjunto", "nome": "50+ MERCADO IMOBILIÁRIO — FEED", "sub": "Otimiza para: Visualizações da página", "investimento": 913.74, "impressoes": 191874, "cpm": 4.76218768566872, "ctr": 0.013967499504883412, "leads": 6, "cpl": 152.29, "conversao": 0.002238805970149254, "cliques": 2680}, {"id": "120255349854110581", "pai": "120255349854100581", "avo": "120254872376650581", "nivel": "anuncio", "nome": "CARROSSEL 4 EM 1", "sub": "campanha pausada", "investimento": 913.74, "impressoes": 191874, "cpm": 4.76218768566872, "ctr": 0.013967499504883412, "leads": 6, "cpl": 152.29, "conversao": 0.002238805970149254, "cliques": 2680}, {"id": "120255349496470581", "nivel": "campanha", "nome": "CAMPANHA | AWARENESS | LANDING PAGE", "sub": "Objetivo: Reconhecimento · pausada", "investimento": 20.08, "impressoes": 14766, "cpm": 1.3598808072599213, "ctr": 0.0002031694433157253, "leads": 0, "cpl": null, "conversao": 0.0, "cliques": 3}, {"id": "120255349496480581", "pai": "120255349496470581", "nivel": "conjunto", "nome": "50+ MANAUS", "sub": "Otimiza para: Alcance", "investimento": 20.08, "impressoes": 14766, "cpm": 1.3598808072599213, "ctr": 0.0002031694433157253, "leads": 0, "cpl": null, "conversao": 0.0, "cliques": 3}, {"id": "120255349496490581", "pai": "120255349496480581", "avo": "120255349496470581", "nivel": "anuncio", "nome": "REELS LAAS LONGEVITY", "sub": "pausada", "investimento": 20.08, "impressoes": 14766, "cpm": 1.3598808072599213, "ctr": 0.0002031694433157253, "leads": 0, "cpl": null, "conversao": 0.0, "cliques": 3}], "semanal": [{"inicio": "2026-10-26", "fim": "2026-11-01", "investimento": 3767.61, "impressoes": 420072, "cliques": 9386, "leads": 40, "dias": 7, "parcial": false, "primeira": true, "cpl": 94.19025, "ctr": 0.022343788683844675, "conversao": 0.004261666311527808, "leads_dia": 5.714285714285714}, {"inicio": "2026-11-02", "fim": "2026-11-08", "investimento": 6758.5, "impressoes": 160938, "cliques": 4673, "leads": 63, "dias": 7, "parcial": false, "primeira": false, "cpl": 107.27777777777777, "ctr": 0.029036026295840633, "conversao": 0.013481703402525145, "leads_dia": 9.0}, {"inicio": "2026-11-09", "fim": "2026-11-15", "investimento": 5184.110000000001, "impressoes": 44161, "cliques": 1183, "leads": 42, "dias": 7, "parcial": false, "primeira": false, "cpl": 123.4311904761905, "ctr": 0.026788342655284073, "conversao": 0.03550295857988166, "leads_dia": 6.0}, {"inicio": "2026-11-16", "fim": "2026-11-22", "investimento": 102.81, "impressoes": 1050, "cliques": 35, "leads": 1, "dias": 1, "parcial": false, "primeira": false, "cpl": 102.81, "ctr": 0.03333333333333333, "conversao": 0.02857142857142857, "leads_dia": 1.0}, {"inicio": "2026-11-23", "fim": "2026-11-29", "investimento": 2348.07, "impressoes": 17768, "cliques": 551, "leads": 20, "dias": 3, "parcial": false, "primeira": false, "cpl": 117.40350000000001, "ctr": 0.0310108059432688, "conversao": 0.036297640653357534, "leads_dia": 6.666666666666667}, {"inicio": "2026-11-30", "fim": "2026-12-06", "investimento": 3665.9500000000003, "impressoes": 30253, "cliques": 969, "leads": 34, "dias": 7, "parcial": false, "primeira": false, "cpl": 107.82205882352942, "ctr": 0.03202988133408257, "conversao": 0.03508771929824561, "leads_dia": 4.857142857142857}, {"inicio": "2026-12-07", "fim": "2026-12-13", "investimento": 1442.6200000000001, "impressoes": 10410, "cliques": 404, "leads": 15, "dias": 4, "parcial": true, "primeira": false, "cpl": 96.17466666666668, "ctr": 0.0388088376560999, "conversao": 0.03712871287128713, "leads_dia": 3.75}], "semanal_camp": [{"campanha": "CAMPANHA | LEADS | FORMULÁRIO/SITE", "leads": [27, 36, 8, 0, 4, 8, 1]}, {"campanha": "CAMPANHA | REMARKETING | FORMULÁRIO", "leads": [4, 25, 32, 1, 15, 24, 13]}, {"campanha": "CAMPANHA | TRÁFEGO | LANDING PAGE", "leads": [7, 0, 0, 0, 0, 0, 0]}, {"campanha": "Perfil do Instagram (link da bio)", "leads": [2, 2, 2, 0, 1, 2, 1]}], "criativos": [{"semana": "2026-12-07", "fim": "2026-12-13", "parcial": true, "itens": [{"tipo": "mais_leads", "inicio": "2026-12-07", "fim": "2026-12-10", "anuncio_id": "120255545964100581", "anuncio": "REELS 02 | FLAVIA (5)", "campanha_id": "120255387895350581", "conjunto_id": "120255387895360581", "investimento": 519.47, "impressoes": 3626, "cliques_link": 183, "leads_meta": 7}, {"tipo": "mais_caro", "inicio": "2026-12-07", "fim": "2026-12-10", "anuncio_id": "120255545964100581", "anuncio": "REELS 02 | FLAVIA (5)", "campanha_id": "120255387895350581", "conjunto_id": "120255387895360581", "investimento": 519.47, "impressoes": 3626, "cliques_link": 183, "leads_meta": 7}, {"tipo": "sem_lead", "inicio": "2026-12-07", "fim": "2026-12-10", "anuncio_id": "120255406536990581", "anuncio": "REELS 01 | GRAUBEN", "campanha_id": "120255402392880581", "conjunto_id": "120255402392900581", "investimento": 98.88, "impressoes": 654, "cliques_link": 14, "leads_meta": 0}]}, {"semana": "2026-11-30", "fim": "2026-12-06", "parcial": false, "itens": [{"tipo": "mais_leads", "inicio": "2026-11-30", "fim": "2026-12-06", "anuncio_id": "120255508999770581", "anuncio": "REELS 01 | MOITA", "campanha_id": "120255387895350581", "conjunto_id": "120255387895360581", "investimento": 1116.86, "impressoes": 12473, "cliques_link": 263, "leads_meta": 14}, {"tipo": "mais_caro", "inicio": "2026-11-30", "fim": "2026-12-06", "anuncio_id": "120255406536990581", "anuncio": "REELS 01 | GRAUBEN", "campanha_id": "120255402392880581", "conjunto_id": "120255402392900581", "investimento": 919.53, "impressoes": 6206, "cliques_link": 157, "leads_meta": 6}]}], "semanal_crm": {"grupos": ["Com apresentação", "Em atendimento", "Sem corretor", "Descartado ou cancelado"], "linhas": [{"inicio": "2026-10-26", "fim": "2026-11-01", "valores": [0, 2, 0, 38]}, {"inicio": "2026-11-02", "fim": "2026-11-08", "valores": [0, 28, 0, 32]}, {"inicio": "2026-11-09", "fim": "2026-11-15", "valores": [1, 12, 1, 26]}, {"inicio": "2026-11-16", "fim": "2026-11-22", "valores": [1, 0, 0, 0]}, {"inicio": "2026-11-23", "fim": "2026-11-29", "valores": [0, 16, 0, 4]}, {"inicio": "2026-11-30", "fim": "2026-12-06", "valores": [1, 28, 1, 4]}, {"inicio": "2026-12-07", "fim": "2026-12-13", "valores": [0, 11, 3, 1]}]}, "leads_dia": [{"dia": "2026-10-26", "anuncio": 1, "bio": 0}, {"dia": "2026-10-27", "anuncio": 4, "bio": 2}, {"dia": "2026-10-28", "anuncio": 2, "bio": 0}, {"dia": "2026-10-29", "anuncio": 13, "bio": 0}, {"dia": "2026-10-30", "anuncio": 9, "bio": 0}, {"dia": "2026-10-31", "anuncio": 4, "bio": 0}, {"dia": "2026-11-01", "anuncio": 5, "bio": 0}, {"dia": "2026-11-02", "anuncio": 8, "bio": 0}, {"dia": "2026-11-03", "anuncio": 6, "bio": 0}, {"dia": "2026-11-04", "anuncio": 14, "bio": 0}, {"dia": "2026-11-05", "anuncio": 9, "bio": 0}, {"dia": "2026-11-06", "anuncio": 5, "bio": 0}, {"dia": "2026-11-07", "anuncio": 14, "bio": 1}, {"dia": "2026-11-08", "anuncio": 5, "bio": 1}, {"dia": "2026-11-09", "anuncio": 4, "bio": 0}, {"dia": "2026-11-10", "anuncio": 6, "bio": 1}, {"dia": "2026-11-11", "anuncio": 9, "bio": 1}, {"dia": "2026-11-12", "anuncio": 6, "bio": 0}, {"dia": "2026-11-13", "anuncio": 5, "bio": 0}, {"dia": "2026-11-14", "anuncio": 5, "bio": 0}, {"dia": "2026-11-15", "anuncio": 5, "bio": 0}, {"dia": "2026-11-16", "anuncio": 1, "bio": 0}, {"dia": "2026-11-27", "anuncio": 3, "bio": 1}, {"dia": "2026-11-28", "anuncio": 11, "bio": 0}, {"dia": "2026-11-29", "anuncio": 5, "bio": 0}, {"dia": "2026-11-30", "anuncio": 5, "bio": 0}, {"dia": "2026-12-01", "anuncio": 3, "bio": 1}, {"dia": "2026-12-02", "anuncio": 3, "bio": 1}, {"dia": "2026-12-03", "anuncio": 5, "bio": 0}, {"dia": "2026-12-04", "anuncio": 3, "bio": 0}, {"dia": "2026-12-05", "anuncio": 1, "bio": 0}, {"dia": "2026-12-06", "anuncio": 12, "bio": 0}, {"dia": "2026-12-07", "anuncio": 5, "bio": 1}, {"dia": "2026-12-08", "anuncio": 5, "bio": 0}, {"dia": "2026-12-09", "anuncio": 2, "bio": 0}, {"dia": "2026-12-10", "anuncio": 2, "bio": 0}], "perfil": {"origem": [["Anúncio (formulário do Meta)", 191], ["Link da bio", 10], ["Anúncio (página)", 9]], "anuncio": [["Moita", 56], ["Grauben", 46], ["Bete", 37], ["Flávia", 29], ["Outros criativos", 22], ["Perfil do Instagram (link da bio)", 10], ["Sérgio Filho", 10]], "interesse": [["Apartamento para longevidade", 113], ["Sem resposta", 47], ["Sala comercial (Office)", 21], ["Studio", 20], ["Loja no mall", 9]], "objetivo": [["Morar", 62], ["Sem resposta", 47], ["Investir e morar", 46], ["Investir", 29], ["Ainda conhecendo", 26]], "canal": [["Formulário do Meta", 192], ["Formulário da página", 14], ["Formulário da página + WhatsApp", 4]], "semana": [["Segunda", 24], ["Terça", 28], ["Quarta", 31], ["Quinta", 35], ["Sexta", 25], ["Sábado", 35], ["Domingo", 32]], "crm": [["Descartado", 104], ["Em atendimento", 97], ["Aguardando corretor", 4], ["Apresentação realizada · proposta enviada", 2], ["Apresentação realizada", 1], ["Apresentação cancelada", 1], ["Novo lead (sem corretor)", 1]], "horario": [["Madrugada (0–6h)", 19], ["Manhã (6–12h)", 53], ["Tarde (12–18h)", 62], ["Noite (18–24h)", 76]]}, "totais": {"investido": 23269.670000000002, "leads": 215, "cpl": 108.23102325581397, "pessoas": 211}}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s);
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ok=v=>v!=null&&isFinite(v);
+const brl=v=>ok(v)?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
+const n=v=>ok(v)?Math.round(v).toLocaleString('pt-BR'):'—';
+const n1=v=>ok(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—';
+const pct=v=>ok(v)?(v*100).toLocaleString('pt-BR',{maximumFractionDigits:Math.abs(v)<0.1?2:1})+'%':'—';
+const dif=v=>ok(v)?(v>0?'+':'')+(v*100).toLocaleString('pt-BR',{maximumFractionDigits:0})+'%':'';
+const dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const fmt=(f,v)=>f==='brl'?brl(v):f==='pct'?pct(v):n(v);
+$('#periodo').textContent='26/10 a 10/12/2026';
+$('#crmchip').textContent='CV CRM de '+dm(D.crm_em);
+document.querySelectorAll('.crmdata').forEach(e=>e.textContent=dm(D.crm_em));
+// tiles
+D.tiles.forEach(t=>{const el=mk('div','tile');el.append(mk('div','k',t.k),mk('div','v',fmt(t.fmt,t.v)));
+  const p=mk('div','p',t.p);el.append(p);
+  if(t.tipo==='progresso'){const b=mk('div','prog');const i=mk('i');i.style.width=Math.min(100,t.v/t.plano*100)+'%';b.append(i);el.append(b)}
+  if(t.extra)el.append(mk('div','p',t.extra));
+  if(t.tipo!=='info'){const lab=t.tipo==='progresso'?(t.ok?'Acima do esperado':'Abaixo do esperado'):(t.ok?'Dentro do planejado':'Fora do planejado');el.append(mk('div','s '+(t.ok?'ok':'bad'),lab+(ok(t.dif)?' · '+dif(t.dif):'')))}
+  $('#tiles').append(el)});
+// funil
+const larg=[100,70,42],cores=['linear-gradient(90deg,#FF9494,#FC6D5A)','linear-gradient(90deg,#FC6D5A,#F23A52)','linear-gradient(90deg,#F23A52,#E90649)'];
+D.funil.forEach((r,i)=>{
+  if(i){const g=mk('div','gap');const sp=mk('span');const b=mk('b',r.taxa<r.plano?'isbad':'isok',pct(r.taxa));sp.append('↓ ',b,' avançaram · planejado '+pct(r.plano));g.append(sp,mk('div'));$('#fun').append(g)}
+  const st=mk('div','st'),sh=mk('div','shape'),tz=mk('div');const w0=larg[i],w1=larg[i+1]||26,ins=(100-(w1/w0)*100)/2;
+  tz.style.width=w0+'%';tz.style.clipPath=`polygon(0 0,100% 0,${100-ins}% 100%,${ins}% 100%)`;tz.style.background=cores[i];sh.append(tz);
+  const lab=mk('div');lab.append(mk('div','nm',r.etapa),mk('div','vl',n(r.volume)),mk('div','ct',r.rot+': '+brl(r.custo)));st.append(sh,lab);$('#fun').append(st)});
+// hierarquia
+const ABERTOS=new Set();
+function hier(){const tb=$('#hier');tb.replaceChildren();
+  for(const r of D.hier){
+    if(r.nivel==='conjunto'&&!ABERTOS.has(r.pai))continue;
+    if(r.nivel==='anuncio'&&!(ABERTOS.has(r.pai)&&ABERTOS.has(r.avo)))continue;
+    const tr=mk('tr','lv-'+r.nivel);const td=mk('td');
+    const filhos=r.nivel!=='anuncio'&&D.hier.some(x=>x.pai===r.id);
+    if(filhos){const ab=ABERTOS.has(r.id);tr.classList.add('tf');tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-expanded',ab);
+      td.append(mk('span','car',ab?'▾':'▸'));
+      const alt=()=>{if(ABERTOS.has(r.id)){ABERTOS.delete(r.id);D.hier.filter(x=>x.pai===r.id).forEach(x=>ABERTOS.delete(x.id))}else ABERTOS.add(r.id);hier()};
+      tr.addEventListener('click',alt);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alt()}})}
+    td.append(r.nome);if(r.sub)td.append(mk('span','seg',r.sub));tr.append(td);
+    const nota=(v,p,menor)=>v==null?'':(menor?v<=p:v>=p)?'good':'bad';const poucos=(r.leads||0)<3;
+    [[brl(r.investimento),''],[n(r.impressoes),''],[brl(r.cpm),''],[pct(r.ctr),nota(r.ctr,0.015)],[n(r.leads),''],[r.leads?brl(r.cpl):'—',r.leads&&!poucos?nota(r.cpl,154,true):''],[r.cliques?pct(r.conversao):'—',r.conversao==null||poucos?'':nota(r.conversao,0.0195)]]
+    .forEach(([t,c])=>{const x=mk('td','n');if(c)x.append(mk('span','pill '+c,t));else x.textContent=t;tr.append(x)});
+    tb.append(tr)}}
+hier();
+// semanal
+const rot=w=>dm(w.inicio)+' a '+dm(w.fim);
+const PL={cpl:[154,true],ctr:[0.015,false],conversao:[0.0195,false]};
+D.semanal.forEach((r,i)=>{const ant=i>0&&!r.parcial?D.semanal[i-1]:null;const tr=mk('tr',r.parcial?'parcial':'');
+  const td0=mk('td',null,rot(r));const nt=r.primeira?'início da campanha':r.parcial?'em andamento ('+r.dias+(r.dias===1?' dia)':' dias)'):'';if(nt)td0.append(mk('span','seg',nt));tr.append(td0);
+  const col=(v,t,k,menor)=>{const td=mk('td','n');const pl=PL[k];if(pl&&v!=null){const g=pl[1]?v<=pl[0]:v>=pl[0];td.append(mk('span','pill '+(g?'good':'bad'),t))}else td.append(t);
+    if(ant&&v!=null&&ant[k]){const x=v/ant[k]-1;const bom=menor==null?null:(menor?x<0:x>0);td.append(mk('span','var'+(bom==null?'':bom?' up':' down'),dif(x)+' vs. semana anterior'))}tr.append(td)};
+  col(r.investimento,brl(r.investimento),'investimento',null);col(r.leads,n(r.leads),'leads',false);col(r.leads_dia,n1(r.leads_dia),'leads_dia',false);
+  col(r.cpl,brl(r.cpl),'cpl',true);col(r.ctr,pct(r.ctr),'ctr',false);col(r.conversao,pct(r.conversao),'conversao',false);$('#sem').append(tr)});
+{const t=mk('table');const th=mk('thead');const h=mk('tr');h.append(mk('th',null,'Campanha'),...D.semanal.map(w=>{const x=mk('th','n',rot(w));if(w.parcial)x.append(mk('span','seg','em andamento'));return x}));th.append(h);t.append(th);
+ const tb=mk('tbody');D.semanal_camp.forEach(c=>{const tr=mk('tr');tr.append(mk('td',null,c.campanha),...c.leads.map(v=>mk('td','n',n(v))));tb.append(tr)});
+ const tot=mk('tr','total');tot.append(mk('td',null,'Total'),...D.semanal.map(w=>mk('td','n',n(w.leads))));tb.append(tot);t.append(tb);$('#semcamp').append(t)}
+const TIT={mais_leads:'Mais leads',mais_caro:'Custo por lead mais alto',sem_lead:'Mais investiu sem lead'};
+D.criativos.forEach(w=>{const b=mk('div','cri');b.append(mk('h4',null,dm(w.semana)+' a '+dm(w.fim)+(w.parcial?' · em andamento':'')));
+  if(!w.itens.length)b.append(mk('p','note','Sem dados suficientes.'));
+  w.itens.forEach(it=>{const l=mk('div','l '+it.tipo);l.append(mk('span','k',TIT[it.tipo]),mk('b',null,it.anuncio.replace(/\s*\(\d+\)\s*$/,'')),mk('span',null,it.tipo==='sem_lead'?brl(it.investimento)+' investidos, 0 leads':n(it.leads_meta)+' leads · '+brl(it.investimento/it.leads_meta)+' por lead'));b.append(l)});
+  $('#cris').append(b)});
+{const C=D.semanal_crm;const t=mk('table');const th=mk('thead');const h=mk('tr');h.append(mk('th',null,'Semana de entrada'),...C.grupos.map(g=>mk('th','n',g)),mk('th','n','Pessoas'));th.append(h);t.append(th);
+ const tb=mk('tbody');C.linhas.forEach(l=>{const tot=l.valores.reduce((a,b)=>a+b,0);const tr=mk('tr');tr.append(mk('td',null,dm(l.inicio)+' a '+dm(l.fim)));
+  l.valores.forEach(v=>{const td=mk('td','n',n(v));if(v)td.append(mk('span','var',pct(v/tot)));tr.append(td)});tr.append(mk('td','n',n(tot)));tb.append(tr)});t.append(tb);$('#semcrm').append(t)}
+// leads por dia
+{const max=Math.max(1,...D.leads_dia.map(r=>r.anuncio+r.bio));const H=130;
+ D.leads_dia.forEach(r=>{const c=mk('div','c');c.title=dm(r.dia)+': '+r.anuncio+' de anúncio, '+r.bio+' do perfil';c.append(mk('b',null,n(r.anuncio+r.bio)));
+  const s=mk('div','stk');const a=mk('i');a.style.height=(r.anuncio/max*H)+'px';a.style.background='var(--gradv)';const o=mk('i');o.style.height=(r.bio/max*H)+'px';o.style.background='var(--rosa)';s.append(a,o);
+  c.append(s,mk('span',null,dm(r.dia)));$('#dias').append(c)})}
+// perfil
+const PT=[['origem','Por onde chegaram','Anúncio ou perfil do Instagram.'],['anuncio','Porta-voz que gerou o lead','Quem aparece no último anúncio clicado antes do cadastro. Outros criativos: carrossel, feed e imagens.'],['interesse','Interesse','O que a pessoa marcou no cadastro.'],['objetivo','Objetivo','O que a pessoa marcou no cadastro.'],['canal','Onde deixou o contato','Formulário da página, WhatsApp ou formulário do Meta.'],['horario','Horário do cadastro','Horário de Manaus.'],['semana','Dia da semana do cadastro','Dia em que a pessoa deixou o contato.'],['crm','Situação no atendimento comercial','Situação de cada pessoa no CV CRM de '+dm(D.crm_em)+'. Atualizado manualmente.']];
+PT.forEach(([k,t,s])=>{const rows=D.perfil[k]||[];const tot=rows.reduce((a,r)=>a+r[1],0)||1;const max=Math.max(1,...rows.map(r=>r[1]));
+  const c=mk('div','card');c.style.boxShadow='none';c.style.border='1px solid var(--line)';c.append(mk('h3',null,t),mk('p','note',s));const hb=mk('div','hb');
+  rows.forEach(([r,v])=>{const d=mk('div','r');d.append(mk('span',null,r));const w=mk('div');const i=mk('i',/Link da bio|link da bio|Sem resposta|Ainda sem situação/.test(r)?'mut':'');i.style.width=(v/max*100)+'%';w.append(i);d.append(w,mk('b',null,n(v)+' · '+pct(v/tot)));hb.append(d)});
+  c.append(hb);$('#perfil').append(c)});
+})();
+</script>
+</body>
+</html>

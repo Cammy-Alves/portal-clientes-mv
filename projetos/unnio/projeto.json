@@ -1,0 +1,99 @@
+{
+ "nome": "UNNIO Vieiralves",
+ "periodo": "Dezembro 2026 · janeiro 2027 · pré-RI",
+ "fuso": "America/Manaus",
+ "rodape": "*Ainda não disponível para comercialização.",
+ "rodape_excecoes": [
+  "n1",
+  "a1"
+ ],
+ "logo": "logo-unnio.png",
+ "titulo": "Posts de",
+ "destaque": "dezembro e janeiro",
+ "titulo_fim": "do UNNIO Vieiralves",
+ "backlog": [
+  {
+   "titulo": "Backlog · Adlinez",
+   "itens": [
+    {
+     "nome": "V2 · A pergunta mudou",
+     "texto": "Planejamento e “meu apartamento é grande”.",
+     "tag": "Roteiro pronto"
+    },
+    {
+     "nome": "V3 · O detalhe que ninguém vê",
+     "texto": "Geroarquitetura e decisão em família.",
+     "tag": "Roteiro pronto"
+    },
+    {
+     "nome": "V4 · Quanto do seu dia depende do carro?",
+     "texto": "Localização, gravado no Vieiralves.",
+     "tag": "Roteiro pronto"
+    },
+    {
+     "nome": "V5 · A rotina perto, a vida inteira pela frente",
+     "texto": "Conveniência e apartamentos projetados para longevidade.",
+     "tag": "Roteiro pronto"
+    }
+   ]
+  },
+  {
+   "titulo": "Backlog depois do RI",
+   "itens": [
+    {
+     "nome": "Sérgio Filho V4",
+     "tag": "Depois do RI",
+     "destaque": true
+    },
+    {
+     "nome": "Roberto Moita V2",
+     "tag": "Depois do RI",
+     "destaque": true
+    }
+   ]
+  }
+ ],
+ "modulos": [
+  {
+   "id": "inicio",
+   "titulo": "Início",
+   "tipo": "inicio"
+  },
+  {
+   "id": "conteudo",
+   "titulo": "Posts",
+   "tipo": "posts"
+  },
+  {
+   "id": "plano-midia",
+   "titulo": "Plano de mídia",
+   "tipo": "plano",
+   "dados": "plano-midia.json"
+  },
+  {
+   "id": "performance",
+   "titulo": "Anúncios",
+   "tipo": "pagina",
+   "arquivo": "performance.html",
+   "resumo": {
+    "titulo": "Resultados dos anúncios"
+   }
+  },
+  {
+   "id": "imprensa",
+   "titulo": "Imprensa",
+   "tipo": "pagina",
+   "arquivo": "imprensa.html",
+   "resumo": {
+    "titulo": "Imprensa"
+   }
+  },
+  {
+   "id": "leads",
+   "titulo": "Leads",
+   "tipo": "pagina",
+   "arquivo": "leads.html",
+   "restrito": true
+  }
+ ]
+}

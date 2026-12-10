@@ -61,7 +61,7 @@ No `projeto.json` da UNNIO (pasta `clientes/projetos/unnio/`):
 5. Depois de alguns dias sem problema, apague a lista `usuarios` do `config.php`: as senhas em texto puro deixam de existir.
 
 ## Clientes no GitHub
-Cada cliente migra quando a pasta dele entra em `projetos/<cliente>/` no repositório (sem `media` e sem páginas de leads). Depois de migrar, posts, planos e páginas desse cliente **só mudam pelo GitHub**: mexer no FTP da pasta antiga não muda mais nada no portal. Já está no GitHub: **SJL**.
+Cada cliente migra quando a pasta dele entra em `projetos/<cliente>/` no repositório (sem `media` e sem páginas de leads). Depois de migrar, posts, planos e páginas desse cliente **só mudam pelo GitHub**: mexer no FTP da pasta antiga não muda mais nada no portal. Já estão no GitHub: **SJL** e **UNNIO** (a página de leads da UNNIO fica só no servidor).
 
 ## O que vem na fase 2
 Plano de mídia e relatórios com o visual novo, dashboards sem iframe, upload de artes e vídeos pelo próprio portal, os projetos dentro do GitHub (o Claude atualiza posts e páginas direto), e o envio de e-mail com uma conta dedicada.
