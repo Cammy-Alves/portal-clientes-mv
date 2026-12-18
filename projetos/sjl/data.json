@@ -207,27 +207,20 @@
   "caption": "De outubro a dezembro, gestores da São Joaquim Laminação participaram do Programa de Desenvolvimento de Lideranças, realizado em parceria com o SENAI.\n\nAo longo de 8 encontros, o programa trabalhou comunicação, relacionamento interpessoal, gestão de equipes, tomada de decisão e desenvolvimento de pessoas, com foco nas competências de liderança do dia a dia da fábrica.\n\nA iniciativa reforça a parceria com o SENAI na formação contínua dos profissionais da empresa, das turmas de aprendizes à liderança.\n\n#DesenvolvimentoDeLiderança #SENAI #SãoJoaquimLaminação"
  },
  {
-  "id": "p7",
+  "id": "p7b",
   "date": "2026-12-22",
   "wd": "ter",
   "title": "Boas Festas",
-  "fmt": "Estático · 2 opções",
+  "fmt": "Estático · 1 imagem",
   "kind": "arte",
-  "media": "media/p7_1.jpg",
-  "slides": [
-   "media/p7_1.jpg",
-   "media/p7_2.jpg"
-  ],
-  "slideLabels": [
-   "Opção 1",
-   "Opção 2"
-  ],
+  "media": "media/p7b_1.jpg",
   "slideNote": "São 2 opções de arte. Ao aprovar, vai a opção 1. Prefere a 2? Use Pedir ajuste na arte e diga.",
   "poster": null,
-  "tema": "Estático, 2 opções de arte (escolher uma)",
+  "tema": "Estático 4:5 no estilo do cartão de Natal (Feliz Natal e um próspero 2027), substitui as 2 opções anteriores",
   "quem": "MV Marketing",
   "uso": "CTA: Sem CTA",
-  "caption": "Boas Festas.\n\nEm 2026, cada especificação, cada pedido e cada entrega foi construído junto com vocês: clientes, parceiros, representantes e toda a equipe da São Joaquim Laminação.\n\nObrigado pela confiança ao longo do ano. Que 2027 traga novos projetos, e que a gente siga lado a lado em cada um deles.\n\n#BoasFestas #SãoJoaquimLaminação"
+  "caption": "Feliz Natal e um próspero 2027.\n\nA São Joaquim Laminação encerra 2026 com as experiências, os aprendizados e as conquistas de um ano desafiador. Um ano construído junto com clientes, fornecedores, parceiros, representantes e toda a equipe, em cada especificação, pedido e entrega.\n\nObrigado pela confiança ao longo do ano.\n\nQue o Natal traga momentos especiais em família e que 2027 venha com saúde, novas oportunidades e novos projetos, lado a lado.\n\n#BoasFestas #FelizNatal #SãoJoaquimLaminação",
+  "interno": true
  },
  {
   "id": "p8",
